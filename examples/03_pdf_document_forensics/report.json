@@ -1,19 +1,24 @@
 {
-  "task_id": "task-20261115-030353-79decc",
-  "started_at": "2026-11-15T03:03:53-03:00",
-  "completed_at": "2026-11-15T03:05:02-03:00",
+  "task_id": "task-20261216-091049-59999e",
+  "started_at": "2026-12-16T09:10:49-03:00",
+  "completed_at": "2026-12-16T09:12:23-03:00",
+  "intake": {
+    "archive_unpacked": null,
+    "email_forensics": null,
+    "url_detonation": null
+  },
   "hashes": {
-    "size_bytes": 4353,
-    "md5": "276ce548c9659a9e97f041faf76b4057",
-    "sha1": "cc9b0e930820a14ec78f9bc893d9b4a59efc063e",
-    "sha256": "f217a2df4e7b17c00a9b5691eccf480128420bd59c7b883d7a6bec134a64e490",
-    "entropy": 6.2152,
+    "size_bytes": 1494,
+    "md5": "4e803068f55d7bd9979e2f103568de66",
+    "sha1": "a3bc98ee09d12310fa3eb4e155de995e9651e668",
+    "sha256": "eb74e33bc0cede2ba019a4f9d13cadf01b717ed74553fb09a048cb6b131c1feb",
+    "entropy": 5.557,
     "packed_or_encrypted_suspect": false
   },
   "file_meta": {
-    "filename": "relatorio_teste_mobile.pdf",
+    "filename": "quarterly_invoice_review.pdf",
     "extension": ".pdf",
-    "magic_description": "PDF document, version 1.4, 2 page(s)",
+    "magic_description": "PDF document, version 1.3, 1 page(s)",
     "mime_type": "application/pdf",
     "target_os": "Document / Office Suite",
     "artifact_family": "Document / Macro Carrier",
@@ -21,16 +26,135 @@
   },
   "iocs": {
     "urls": [],
+    "domains": [
+      "jygflp.nfb"
+    ],
     "ips": [],
     "registry_keys": [],
+    "file_paths": [],
     "suspicious_capabilities": [],
+    "capability_details": [],
     "notable_strings": [
-      "/Root 7 0 R"
-    ]
+      "/Root 4 0 R",
+      "startxref",
+      "%PDF-1.3",
+      "ReportLab Generated PDF document (opensource)",
+      "1 0 obj",
+      "/F1 2 0 R",
+      "endobj",
+      "2 0 obj",
+      "/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font",
+      "3 0 obj",
+      "/Contents 7 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 6 0 R /Resources <<",
+      "/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]",
+      ">> /Rotate 0 /Trans <<",
+      "/Type /Page",
+      "4 0 obj",
+      "/PageMode /UseNone /Pages 6 0 R /Type /Catalog",
+      "5 0 obj",
+      "/Author (anonymous) /CreationDate (D:20261216091049+00'00') /Creator (anonymous) /Keywords () /ModDate (D:20261216091049+00'00') /Producer (ReportLab PDF Library - \\(opensource\\))",
+      "/Subject (unspecified) /Title (Quarterly Security Audit Summary) /Trapped /False",
+      "6 0 obj",
+      "/Count 1 /Kids [ 3 0 R ] /Type /Pages",
+      "7 0 obj",
+      "/Filter [ /ASCII85Decode /FlateDecode ] /Length 219",
+      "stream",
+      "0000000000 65535 f",
+      "0000000061 00000 n",
+      "0000000092 00000 n",
+      "0000000199 00000 n",
+      "0000000402 00000 n",
+      "0000000470 00000 n",
+      "0000000755 00000 n",
+      "0000000814 00000 n",
+      "trailer",
+      "[<ad53408f8c3f04f6e2499ed6cd870b18><ad53408f8c3f04f6e2499ed6cd870b18>]",
+      "% ReportLab generated PDF document -- digest (opensource)",
+      "/Info 5 0 R",
+      "/Size 8",
+      "%%EOF"
+    ],
+    "source_preview": [
+      "001 | %PDF-1.3",
+      "002 | %���� ReportLab Generated PDF document (opensource)",
+      "003 | 1 0 obj",
+      "004 | <<",
+      "005 | /F1 2 0 R",
+      "006 | >>",
+      "007 | endobj",
+      "008 | 2 0 obj",
+      "009 | <<",
+      "010 | /BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font",
+      "011 | >>",
+      "012 | endobj",
+      "013 | 3 0 obj",
+      "014 | <<",
+      "015 | /Contents 7 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 6 0 R /Resources <<",
+      "016 | /Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]",
+      "017 | >> /Rotate 0 /Trans <<",
+      "018 | ",
+      "019 | >> ",
+      "020 |   /Type /Page",
+      "021 | >>",
+      "022 | endobj",
+      "023 | 4 0 obj",
+      "024 | <<",
+      "025 | /PageMode /UseNone /Pages 6 0 R /Type /Catalog",
+      "026 | >>",
+      "027 | endobj",
+      "028 | 5 0 obj",
+      "029 | <<",
+      "030 | /Author (anonymous) /CreationDate (D:20261216091049+00'00') /Creator (anonymous) /Keywords () /ModDate (D:20261216091049+00'00') /Producer (ReportLab PDF Librar",
+      "031 |   /Subject (unspecified) /Title (Quarterly Security Audit Summary) /Trapped /False",
+      "032 | >>",
+      "033 | endobj",
+      "034 | 6 0 obj",
+      "035 | <<",
+      "036 | /Count 1 /Kids [ 3 0 R ] /Type /Pages",
+      "037 | >>",
+      "038 | endobj",
+      "039 | 7 0 obj",
+      "040 | <<",
+      "041 | /Filter [ /ASCII85Decode /FlateDecode ] /Length 219",
+      "042 | >>",
+      "043 | stream",
+      "044 | GarW14U]+\\(kd*_`D'5NRO3It3Yq,DU;kG(`4$XVdZPqbs1P-:%WZO+EBFb%nHscTG!IXq)@eAB>OZ4<K\\Tud-a0(jYGFLp.Nfb;I8V4dYTk(HQ.JK.9Q;>KJr(^1SPG2m`)4)%'$aWShHW3Y239\\ecEeDL*HM-L",
+      "045 | endobj",
+      "046 | xref",
+      "047 | 0 8",
+      "048 | 0000000000 65535 f ",
+      "049 | 0000000061 00000 n ",
+      "050 | 0000000092 00000 n ",
+      "051 | 0000000199 00000 n ",
+      "052 | 0000000402 00000 n ",
+      "053 | 0000000470 00000 n ",
+      "054 | 0000000755 00000 n ",
+      "055 | 0000000814 00000 n ",
+      "056 | trailer",
+      "057 | <<",
+      "058 | /ID ",
+      "059 | [<ad53408f8c3f04f6e2499ed6cd870b18><ad53408f8c3f04f6e2499ed6cd870b18>]",
+      "060 | % ReportLab generated PDF document -- digest (opensource)",
+      "061 | ",
+      "062 | /Info 5 0 R",
+      "063 | /Root 4 0 R",
+      "064 | /Size 8",
+      "065 | >>",
+      "066 | startxref",
+      "067 | 1123",
+      "068 | %%EOF"
+    ],
+    "hexdump_preview": "00000000  25 50 44 46 2d 31 2e 33 0a 25 93 8c 8b 9e 20 52   |%PDF-1.3.%.... R|\n00000010  65 70 6f 72 74 4c 61 62 20 47 65 6e 65 72 61 74   |eportLab Generat|\n00000020  65 64 20 50 44 46 20 64 6f 63 75 6d 65 6e 74 20   |ed PDF document |\n00000030  28 6f 70 65 6e 73 6f 75 72 63 65 29 0a 31 20 30   |(opensource).1 0|\n00000040  20 6f 62 6a 0a 3c 3c 0a 2f 46 31 20 32 20 30 20   | obj.<<./F1 2 0 |\n00000050  52 0a 3e 3e 0a 65 6e 64 6f 62 6a 0a 32 20 30 20   |R.>>.endobj.2 0 |\n00000060  6f 62 6a 0a 3c 3c 0a 2f 42 61 73 65 46 6f 6e 74   |obj.<<./BaseFont|\n00000070  20 2f 48 65 6c 76 65 74 69 63 61 20 2f 45 6e 63   | /Helvetica /Enc|\n00000080  6f 64 69 6e 67 20 2f 57 69 6e 41 6e 73 69 45 6e   |oding /WinAnsiEn|\n00000090  63 6f 64 69 6e 67 20 2f 4e 61 6d 65 20 2f 46 31   |coding /Name /F1|\n000000a0  20 2f 53 75 62 74 79 70 65 20 2f 54 79 70 65 31   | /Subtype /Type1|\n000000b0  20 2f 54 79 70 65 20 2f 46 6f 6e 74 0a 3e 3e 0a   | /Type /Font.>>.|\n000000c0  65 6e 64 6f 62 6a 0a 33 20 30 20 6f 62 6a 0a 3c   |endobj.3 0 obj.<|\n000000d0  3c 0a 2f 43 6f 6e 74 65 6e 74 73 20 37 20 30 20   |<./Contents 7 0 |\n000000e0  52 20 2f 4d 65 64 69 61 42 6f 78 20 5b 20 30 20   |R /MediaBox [ 0 |\n000000f0  30 20 35 39 35 2e 32 37 35 36 20 38 34 31 2e 38   |0 595.2756 841.8|"
   },
   "rea_static": {
     "rea_version": "6.7.0",
-    "executed_tools": [],
+    "executed_tools": [
+      {
+        "tool": "rea:document-forensics",
+        "cmd": "rea document-forensics quarterly_invoice_review.pdf",
+        "exit_code": 0
+      }
+    ],
     "evidence_records": [],
     "rizin_analysis": {},
     "go_metadata": null,
@@ -42,39 +166,446 @@
     "apk_manifest": null,
     "archive_inventory": null
   },
+  "tartarus_analysis": {
+    "integrity": {
+      "status": "healthy",
+      "issues": [],
+      "flags": {
+        "truncated": false,
+        "null_padded": false,
+        "binary_bloating_evasion": false,
+        "high_entropy": false,
+        "header_corrupt": false,
+        "sections_oob": false,
+        "wx_sections": false,
+        "has_overlay": false
+      },
+      "sections": [],
+      "region_entropy": {
+        "head": 5.557,
+        "middle": 5.557,
+        "tail": 5.557,
+        "sampled_composite": 5.557
+      },
+      "null_ratio": 0.0,
+      "format_details": {}
+    },
+    "unpacking": {
+      "packer_detected": null,
+      "unpacked_success": false,
+      "unpack_method": null,
+      "unpacked_artifact": null,
+      "analysis_target_path": "/sandbox/submissions/task-20261216-091049-59999e/quarterly_invoice_review.pdf",
+      "carved_artifacts": [],
+      "attempts": []
+    },
+    "floss_capa": {
+      "floss": {
+        "executed": false,
+        "decoded_strings": [],
+        "stack_strings": [],
+        "tight_strings": [],
+        "counts": {
+          "decoded": 0,
+          "stack": 0,
+          "tight": 0
+        }
+      },
+      "capa": {
+        "executed": false,
+        "total_matches": 0,
+        "capabilities": [],
+        "mitre_techniques": [],
+        "mbc_behaviors": []
+      }
+    },
+    "sifted_strings": [
+      {
+        "string": "%PDF-1.3",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "ReportLab Generated PDF document (opensource)",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "1 0 obj",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "/F1 2 0 R",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "endobj",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "2 0 obj",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "3 0 obj",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "/Contents 7 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 6 0 R /Resources <<",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": ">> /Rotate 0 /Trans <<",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "/Type /Page",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "4 0 obj",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "/PageMode /UseNone /Pages 6 0 R /Type /Catalog",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "5 0 obj",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "/Author (anonymous) /CreationDate (D:20261216091049+00'00') /Creator (anonymous) /Keywords () /ModDate (D:20261216091049+00'00') /Producer (ReportLab PDF Library - \\(opensource\\))",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "/Subject (unspecified) /Title (Quarterly Security Audit Summary) /Trapped /False",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "6 0 obj",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "/Count 1 /Kids [ 3 0 R ] /Type /Pages",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "7 0 obj",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "/Filter [ /ASCII85Decode /FlateDecode ] /Length 219",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "stream",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "GarW14U]+\\(kd*_`D'5NRO3It3Yq,DU;kG(`4$XVdZPqbs1P-:%WZO+EBFb%nHscTG!IXq)@eAB>OZ4<K\\Tud-a0(jYGFLp.Nfb;I8V4dYTk(HQ.JK.9Q;>KJr(^1SPG2m`)4)%'$aWShHW3Y239\\ecEeDL*HM-LZ1o^We5@Em$)b\\D_C`cVW#4j4&=(N)nL!G1F%iEgM+eUmr<(%\"$,e/TK`~>endstream",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "0000000000 65535 f",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "0000000061 00000 n",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "0000000092 00000 n",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "0000000199 00000 n",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "0000000402 00000 n",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "0000000470 00000 n",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "0000000755 00000 n",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "0000000814 00000 n",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "trailer",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "[<ad53408f8c3f04f6e2499ed6cd870b18><ad53408f8c3f04f6e2499ed6cd870b18>]",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "% ReportLab generated PDF document -- digest (opensource)",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "/Info 5 0 R",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "/Root 4 0 R",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "/Size 8",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "startxref",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "%%EOF",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      }
+    ],
+    "api_hashes": {
+      "resolved_count": 0,
+      "dominant_algorithm": null,
+      "resolved_apis": []
+    },
+    "crypto_constants": [],
+    "dga": {
+      "score": 0.0,
+      "assessment": "NONE",
+      "indicators": []
+    },
+    "kernel_byovd": {
+      "is_kernel_driver": false,
+      "physical_memory_access": false,
+      "dangerous_kernel_apis": [],
+      "byovd_risk": "NONE"
+    },
+    "pe_imports_by_dll": {},
+    "anti_analysis_vectors": [],
+    "speakeasy_emulation": {
+      "executed": false,
+      "entry_points_emulated": 0,
+      "api_calls": [],
+      "memory_anomalies": [],
+      "network_events": [],
+      "file_access": [],
+      "registry_access": []
+    },
+    "office_macros": null,
+    "autoit": null,
+    "dotnet": null,
+    "c2_config": {
+      "has_extracted_config": false,
+      "decoded_base64_payloads": [],
+      "xor_decoded_c2_urls": [],
+      "rc4_decrypted_configs": [],
+      "c2_channels_and_rat_fields": {}
+    },
+    "family_attribution": {
+      "attributed_family": null,
+      "confidence": 0.0,
+      "candidates": []
+    },
+    "call_graph": {
+      "executed": false,
+      "functions": [],
+      "graph": {
+        "nodes": [],
+        "edges": []
+      }
+    },
+    "similarity": {
+      "ssdeep": "24:eZNeiUDq/FL3Qk+1F/nKYTKvEVDG9XA+9BbkDMlPI+srqRAmApFBrp:eZ5uq5g1lnHT879BAWglrSDOBN",
+      "tlsh": "T19C313275E55C2C1CF902CA436AF67E9D047AB022C7C034D150AC8BC9F48EF25AB539B2",
+      "imphash": null,
+      "bsim_feature_tokens": [],
+      "bsim_feature_count": 0
+    },
+    "cache_hit": false,
+    "correlated_submissions": []
+  },
+  "external_threat_intel": {
+    "queried": true,
+    "privacy_mode": "HASH_ONLY_NO_UPLOAD",
+    "malwarebazaar": {
+      "found": false,
+      "notice": "HTTP Error 401: Unauthorized"
+    },
+    "threatfox": {
+      "found": false
+    },
+    "urlhaus": [],
+    "virustotal": null,
+    "known_malicious_external": false
+  },
   "dynamic": {
+    "isolated_container": true,
+    "network_mode": "airgapped_fakenet_lo",
     "video_recorded": true,
     "video_filename": "session_recording.mp4",
-    "video_size_bytes": 906387,
+    "video_size_bytes": 632962,
     "screenshot_filename": "session_keyframe.png",
+    "has_pcap": false,
+    "pcap_filename": null,
+    "pcap_size_bytes": 0,
+    "pcap_packets_summary": [],
+    "fakenet": {
+      "dns_queries": [],
+      "http_requests": [],
+      "tcp_connections": []
+    },
+    "dropped_files": [],
+    "rwx_memory_segments": [],
+    "process_tree": [
+      {
+        "pid": 21,
+        "ppid": null,
+        "name": "file",
+        "cmdline": "/usr/bin/file file /sandbox/run/quarterly_invoice_review.pdf",
+        "start_sec": 2.26,
+        "files_opened": [
+          "/usr/share/locale/locale.alias",
+          "/etc/magic.mgc",
+          "/etc/magic",
+          "/usr/share/misc/magic.mgc",
+          "/sandbox/run/quarterly_invoice_review.pdf"
+        ],
+        "network_calls": [],
+        "children": []
+      }
+    ],
+    "timeline_events": [
+      {
+        "t_sec": 2.26,
+        "pid": 21,
+        "type": "EXECVE",
+        "summary": "[PID 21] Execução: /usr/bin/file file /sandbox/run/quarterly_invoice_review.pdf"
+      }
+    ],
     "rea_process_capture": {
       "evidence_id": null,
       "exit": null
     },
     "syscalls_observed": [
-      "35062 openat(AT_FDCWD, \"/etc/ld.so.cache\", O_RDONLY|O_CLOEXEC) = 3",
-      "35062 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libmagic.so.1\", O_RDONLY|O_CLOEXEC) = 3",
-      "35062 read(3, \"\\177ELF\\2\\1\\1\\0\\0\\0\\0\\0\\0\\0\\0\\0\\3\\0>\\0\\1\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\"..., 832) = 832",
-      "35062 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libc.so.6\", O_RDONLY|O_CLOEXEC) = 3",
-      "35062 read(3, \"\\177ELF\\2\\1\\1\\3\\0\\0\\0\\0\\0\\0\\0\\0\\3\\0>\\0\\1\\0\\0\\0 \\250\\2\\0\\0\\0\\0\\0\"..., 832) = 832",
-      "35062 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/liblzma.so.5\", O_RDONLY|O_CLOEXEC) = 3",
-      "35062 read(3, \"\\177ELF\\2\\1\\1\\0\\0\\0\\0\\0\\0\\0\\0\\0\\3\\0>\\0\\1\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\"..., 832) = 832",
-      "35062 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libbz2.so.1.0\", O_RDONLY|O_CLOEXEC) = 3",
-      "35062 read(3, \"\\177ELF\\2\\1\\1\\0\\0\\0\\0\\0\\0\\0\\0\\0\\3\\0>\\0\\1\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\"..., 832) = 832",
-      "35062 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libz.so.1\", O_RDONLY|O_CLOEXEC) = 3",
-      "35062 read(3, \"\\177ELF\\2\\1\\1\\0\\0\\0\\0\\0\\0\\0\\0\\0\\3\\0>\\0\\1\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\"..., 832) = 832",
-      "35062 openat(AT_FDCWD, \"/usr/lib/locale/locale-archive\", O_RDONLY|O_CLOEXEC) = 3",
-      "35062 openat(AT_FDCWD, \"/etc/magic.mgc\", O_RDONLY) = -1 ENOENT (No such file or directory)",
-      "35062 openat(AT_FDCWD, \"/etc/magic\", O_RDONLY) = 3",
-      "35062 read(3, \"# Magic local data for file(1) c\"..., 4096) = 111",
-      "35062 read(3, \"\", 4096)                 = 0",
-      "35062 openat(AT_FDCWD, \"/usr/share/misc/magic.mgc\", O_RDONLY) = 3",
-      "35062 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/gconv/gconv-modules.cache\", O_RDONLY|O_CLOEXEC) = 3",
-      "35062 openat(AT_FDCWD, \"/sandbox/target\", O_RDONLY|O_NONBLOCK|O_CLOEXEC) = 3",
-      "35062 read(3, \"%PDF-1.4\\n%\\223\\214\\213\\236 ReportLab Generat\"..., 7340032) = 4353",
-      "35062 +++ exited with 0 +++"
+      "21    1797423058.464281 execve(\"/usr/bin/file\", [\"file\", \"/sandbox/run/quarterly_invoice_review.pdf\"], 0x7ffcfc5e9268 /* 8 vars */) = 0",
+      "21    1797423058.511225 openat(AT_FDCWD, \"/etc/ld.so.cache\", O_RDONLY|O_CLOEXEC) = 3",
+      "21    1797423058.511388 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libmagic.so.1\", O_RDONLY|O_CLOEXEC) = 3",
+      "21    1797423058.511493 read(3, \"\\177ELF\\2\\1\\1\\0\\0\\0\\0\\0\\0\\0\\0\\0\\3\\0>\\0\\1\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0@\\0\\0\\0\\0\\0\\0\\0x\\322\\2\\0\\0\\0\\0\\0\\0\\0\\0\\0@\\08\\0\\t\\0@\\0\\32\\0\\31\\0\\1\\0\\0\\0\\4\\0\\0\\0\\0\\0\\0",
+      "21    1797423058.523209 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libc.so.6\", O_RDONLY|O_CLOEXEC) = 3",
+      "21    1797423058.523269 read(3, \"\\177ELF\\2\\1\\1\\3\\0\\0\\0\\0\\0\\0\\0\\0\\3\\0>\\0\\1\\0\\0\\0\\340\\241\\2\\0\\0\\0\\0\\0@\\0\\0\\0\\0\\0\\0\\0h\\254\\36\\0\\0\\0\\0\\0\\0\\0\\0\\0@\\08\\0\\17\\0@\\0?\\0>\\0\\6\\0\\0\\0\\4\\0\\0\\0@\\0\\",
+      "21    1797423058.523564 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/liblzma.so.5\", O_RDONLY|O_CLOEXEC) = 3",
+      "21    1797423058.523618 read(3, \"\\177ELF\\2\\1\\1\\0\\0\\0\\0\\0\\0\\0\\0\\0\\3\\0>\\0\\1\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0@\\0\\0\\0\\0\\0\\0\\0\\360!\\3\\0\\0\\0\\0\\0\\0\\0\\0\\0@\\08\\0\\t\\0@\\0\\33\\0\\32\\0\\1\\0\\0\\0\\4\\0\\0\\0\\0\\0\\0",
+      "21    1797423058.523837 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libbz2.so.1.0\", O_RDONLY|O_CLOEXEC) = 3",
+      "21    1797423058.523949 read(3, \"\\177ELF\\2\\1\\1\\0\\0\\0\\0\\0\\0\\0\\0\\0\\3\\0>\\0\\1\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0@\\0\\0\\0\\0\\0\\0\\0@-\\1\\0\\0\\0\\0\\0\\0\\0\\0\\0@\\08\\0\\t\\0@\\0\\32\\0\\31\\0\\1\\0\\0\\0\\4\\0\\0\\0\\0\\0\\0\\0\\",
+      "21    1797423058.548651 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libz.so.1\", O_RDONLY|O_CLOEXEC) = 3",
+      "21    1797423058.548720 read(3, \"\\177ELF\\2\\1\\1\\0\\0\\0\\0\\0\\0\\0\\0\\0\\3\\0>\\0\\1\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0@\\0\\0\\0\\0\\0\\0\\0\\360\\322\\1\\0\\0\\0\\0\\0\\0\\0\\0\\0@\\08\\0\\t\\0@\\0\\34\\0\\33\\0\\1\\0\\0\\0\\4\\0\\0\\0\\0\\",
+      "21    1797423058.549608 openat(AT_FDCWD, \"/usr/lib/locale/locale-archive\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "21    1797423058.549666 openat(AT_FDCWD, \"/usr/share/locale/locale.alias\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "21    1797423058.549718 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_CTYPE\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "21    1797423058.549769 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_CTYPE\", O_RDONLY|O_CLOEXEC) = 3",
+      "21    1797423058.549898 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/gconv/gconv-modules.cache\", O_RDONLY|O_CLOEXEC) = 3",
+      "21    1797423058.550130 openat(AT_FDCWD, \"/etc/magic.mgc\", O_RDONLY) = -1 ENOENT (No such file or directory)",
+      "21    1797423058.550255 openat(AT_FDCWD, \"/etc/magic\", O_RDONLY) = 3",
+      "21    1797423058.550329 read(3, \"# Magic local data for file(1) command.\\n# Insert here your local magic data. Format is described in magic(5).\\n\\n\", 4096) = 111",
+      "21    1797423058.574448 read(3, \"\", 4096) = 0",
+      "21    1797423058.574533 openat(AT_FDCWD, \"/usr/share/misc/magic.mgc\", O_RDONLY) = 3",
+      "21    1797423058.724157 openat(AT_FDCWD, \"/sandbox/run/quarterly_invoice_review.pdf\", O_RDONLY|O_NONBLOCK|O_CLOEXEC) = 3",
+      "21    1797423058.724275 read(3, \"%PDF-1.3\\n%\\223\\214\\213\\236 ReportLab Generated PDF document (opensource)\\n1 0 obj\\n<<\\n/F1 2 0 R\\n>>\\nendobj\\n2 0 obj\\n<<\\n/BaseFont /Helvetica /E",
+      "21    1797423058.773073 +++ exited with 0 +++"
     ],
-    "console_output": "================================================================================\n  ANY.RUN + REA UNIVERSAL DETONATION SANDBOX — LIVE SESSION RECORDER\n================================================================================\n[*] Artifact   : relatorio_teste_mobile.pdf\n[*] Target OS  : Document / Office Suite\n[*] Family     : Document / Macro Carrier\n[*] Magic      : PDF document, version 1.4, 2 page(s)\n[*] REA Engine : document-forensics (REA v6.7.0)\n================================================================================\n\n[PHASE 1/4] REA STATIC & BINARY RECONSTRUCTION...\n -> Executed REA tools: 0\n -> Extracted Capabilities: Standard API calls\n -> Network IOCs found: 0 URLs, 0 IPs\n\n[PHASE 2/4] ENVIRONMENT PREPARATION & INSTALLER / RUNTIME HOOKS...\n -> Deep Document & PDF Stream Forensics (/JS, /JavaScript, /OpenAction, /Launch, /EmbeddedFiles)...\n/sandbox/target PDF document, version 1.4, 2 page(s)\n -> Extracted Document Metadata & Readable Streams:\n%PDF-1.4\n ReportLab Generated PDF document (opensource)\n1 0 obj\n/F1 2 0 R /F2 3 0 R /F3 4 0 R\nendobj\n2 0 obj\n/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font\nendobj\n3 0 obj\n/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font\nendobj\n4 0 obj\n/BaseFont /ZapfDingbats /Name /F3 /Subtype /Type1 /Type /Font\nendobj\n5 0 obj\n/Contents 10 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 9 0 R /Resources <<\n/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]\n>> /Rotate 0 /Trans <<\n\n[PHASE 3/4] NETWORK & FILESYSTEM BEHAVIORAL CORRELATION...\n -> Checking process tree, file descriptors, and socket states...\n[PHASE 4/4] GENERATING REA EVIDENCE BUNDLE & AI THREAT VERDICT...\n -> Session recording finalized successfully.\n"
+    "console_output": "================================================================================\n  tartarus-node01 TARTARUS — AIR-GAPPED MALWARE DETONATION & FAKENET SANDBOX\n================================================================================\n[*] Artifact   : quarterly_invoice_review.pdf\n[*] Target OS  : Document / Office Suite\n[*] Family     : Document / Macro Carrier\n[*] Containment: Ephemeral Air-Gapped Container (--network none + FakeNet-NG)\n[*] Workflow   : document-forensics (Tartarus Engine v2.1)\n================================================================================\n\n[PHASE 1/4] TARTARUS STATIC & BINARY RECONSTRUCTION...\n -> Executed Static Inspectors: 1\n -> Extracted Capabilities: Standard API calls\n -> Network IOCs routed to FakeNet: 0 URLs, 1 Domains, 0 IPs\n\n[PHASE 2/4] CONTAINED EXECUTION, STRACE AUDIT & FAKENET SINKHOLE...\n[*] Air-Gapped Container (--network none) + FakeNet-NG Active on ports: 80,443,1337,4444,8080,8443,9001\n[*] Executing target inside isolated container namespace...\n/sandbox/run/quarterly_invoice_review.pdf: PDF document, version 1.3, 1 page(s)\n -> Deep Document & PDF Stream Forensics (/JS, /JavaScript, /OpenAction, /Launch, /EmbeddedFiles)...\nTitle:           Quarterly Security Audit Summary\nSubject:         unspecified\nKeywords:        \nAuthor:          anonymous\nCreator:         anonymous\nProducer:        ReportLab PDF Library - (opensource)\nCreationDate:    Wed Dec 16 06:10:49 2026 -03\nModDate:         Wed Dec 16 06:10:49 2026 -03\nCustom Metadata: no\nMetadata Stream: no\nTagged:          no\nUserProperties:  no\n\n[PHASE 3/4] FAKENET-NG PCAP & DROPPED ARTIFACT CORRELATION...\n -> FakeNet Sinkhole Hits: 0 DNS, 0 HTTP, 0 TCP | PCAP: 0 bytes\n -> Runtime Dropped Files Collected: 0 | Process Tree Roots: 1\n[PHASE 4/4] FINALIZING EVIDENCE BUNDLE, ZERO TRUST & AI THREAT VERDICT...\n -> Session recording & PCAP finalized successfully.\n"
   },
   "scoring": {
     "threat_score": 10,
@@ -84,10 +615,12 @@
     ],
     "mitre_attack": []
   },
+  "analyst_notes": [],
+  "function_triage": {},
   "ai_report": {
-    "provider": "ollama + rea-forensic-engine",
-    "model": "qwen3-hermes:latest",
-    "markdown": "# Relatório Técnico Forense — `relatorio_teste_mobile.pdf`\n\n## 1. Resumo Executivo e Veredito\nO artefato **`relatorio_teste_mobile.pdf`** (família *Document / Macro Carrier*, voltado para **Document / Office Suite**) foi submetido ao pipeline completo de engenharia reversa estática (**REA Engine v6.7.0**) e detonação comportamental dinâmica em ambiente isolado.\n\n- **Veredito Final**: **CLEAN / BENIGN** (Threat Score: **10/100**)\n- **Assinatura Mágica (`file`)**: `PDF document, version 1.4, 2 page(s)`\n- **MIME Type**: `application/pdf`\n- **Tamanho Exato**: `4,353 bytes (4.25 KB)`\n- **Hash SHA-256**: `f217a2df4e7b17c00a9b5691eccf480128420bd59c7b883d7a6bec134a64e490`\n\n### Justificativa Técnica do Veredito\n- Nenhuma assinatura comportamental destrutiva, injeção de memória ou comunicação C2 externa foi observada durante a detonação.\n- **URLs Identificadas para Validação Manual (0)**: `Nenhuma URL externa detectada`\n- **Endereços IP Identificados para Validação Manual (0)**: `Nenhum endereço IP externo detectado`\n- **Chaves de Registro Identificadas (0)**: `Nenhuma chave de registro detectada`\n\n## 2. Análise Estática Profunda (REA Engine)\n- **Entropia de Shannon**: `6.2152 bits/byte` — Moderada a alta (típica de executáveis compilados padrão com seções de código e recursos otimizados).\n- **Suspeita de Packer / Criptografia**: `NÃO (Estrutura aberta/padrão)`\n- **Workflow REA Acionado**: `document-forensics`\n- **Ferramentas Executadas**: `rea:static-inspector`\n\n### Capacidades de Sistema e Primitivas Identificadas\n- Nenhuma primitiva de API maliciosa ou destrutiva isolada.\n\n### Strings e Comandos Notáveis Extraídos\n- `/Root 7 0 R`\n\n## 3. Comportamento na Detonação Dinâmica e Sessão Visual\n- **Vídeo da Detonação Gravado**: `session_recording.mp4` (`906,387 bytes (885.14 KB)`)\n- **Captura de Tela (Keyframe)**: `session_keyframe.png`\n- **Conexões de Rede Externas (C2) — `0 URLs` e `0 IPs externos`**:\n  - **URLs**: `Nenhuma URL externa detectada`\n  - **IPs**: `Nenhum endereço IP externo detectado`\n- **Chaves de Registro Monitoradas (`0 chaves`)**: `Nenhuma chave de registro detectada`\n\n## 4. Mapeamento Tático MITRE ATT&CK\n\n| ID Técnica | Tática (Tactic) | Nome da Técnica |\n|---|---|---|\n| `N/A` | Baseline Execution | Nenhuma técnica adversária hostil acionada |\n\n## 5. Recomendações de Resposta a Incidentes e Governança Zero Trust\n1. **Validação de Homologação (Application Allowlisting)**: Caso `relatorio_teste_mobile.pdf` seja uma ferramenta ou script administrativo legítimo da equipe de TI/Suporte, cadastre uma política de permissão baseada exclusivamente no hash **SHA-256 (`f217a2df4e7b17c00a9b5691eccf480128420bd59c7b883d7a6bec134a64e490`)** no **ThreatLocker Zero Trust Control Plane** para impedir adulterações futuras.\n2. **Monitoramento de Sub-Processos (EDR / Sysmon)**: Audite eventos de criação de processos filhos (Event ID 4688 / Sysmon Event ID 1) quando interpretadores (`powershell.exe`, `cmd.exe`, `/bin/bash`) forem invocados com parâmetros de elevação (`-Verb RunAs`) ou bypass (`-ExecutionPolicy Bypass`).\n3. **Bloqueio Preventivo (Se Não Reconhecido)**: Caso o artefato não pertença ao catálogo oficial de automação da organização, aplique bloqueio imediato do hash SHA-256 e utilize a regra YARA anexa neste relatório para varredura retroativa nos endpoints."
+    "provider": "ollama (deterministic-engine)",
+    "model": "deepseek-v4-heretic:9b",
+    "markdown": "# Relatório Técnico Forense — `quarterly_invoice_review.pdf`\n\n## 1. Resumo Executivo e Veredito\nO artefato **`quarterly_invoice_review.pdf`** (família *Document / Macro Carrier*, voltado para **Document / Office Suite**) foi submetido ao pipeline completo de engenharia reversa estática e detonação comportamental dinâmica air-gapped da plataforma **tartarus-node01 Tartarus**.\n\n- **Veredito Final**: **CLEAN / BENIGN** (Threat Score: **10/100**)\n- **Assinatura Mágica (`file`)**: `PDF document, version 1.3, 1 page(s)`\n- **MIME Type**: `application/pdf`\n- **Tamanho Exato**: `1,494 bytes (1.46 KB)`\n- **Hash SHA-256**: `eb74e33bc0cede2ba019a4f9d13cadf01b717ed74553fb09a048cb6b131c1feb`\n\n### Justificativa Técnica do Veredito\n- Nenhuma assinatura comportamental destrutiva, injeção de memória ou comunicação C2 externa foi observada durante a detonação.\n- **URLs Identificadas para Validação Manual (0)**: `Nenhuma URL externa detectada`\n- **Endereços IP Identificados para Validação Manual (0)**: `Nenhum endereço IP externo detectado`\n- **Chaves de Registro Identificadas (0)**: `Nenhuma chave de registro detectada`\n\n## 2. Análise Estática Profunda (tartarus-node01 Tartarus)\n- **Entropia de Shannon**: `5.557 bits/byte` — Moderada a alta (típica de executáveis compilados padrão com seções de código e recursos otimizados).\n- **Suspeita de Packer / Criptografia**: `NÃO (Estrutura aberta/padrão)`\n- **Workflow Acionado**: `document-forensics`\n- **Ferramentas Executadas**: `rea:document-forensics`\n\n### Capacidades de Sistema e Primitivas Identificadas\n- Nenhuma primitiva de API maliciosa ou destrutiva isolada.\n\n### Strings e Comandos Notáveis Extraídos\n- `/Root 4 0 R`\n- `startxref`\n- `%PDF-1.3`\n- `ReportLab Generated PDF document (opensource)`\n- `1 0 obj`\n- `/F1 2 0 R`\n- `endobj`\n- `2 0 obj`\n- `/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font`\n- `3 0 obj`\n- `/Contents 7 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 6 0 R /Resources <<`\n- `/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]`\n- `>> /Rotate 0 /Trans <<`\n- `/Type /Page`\n- `4 0 obj`\n- `/PageMode /UseNone /Pages 6 0 R /Type /Catalog`\n- `5 0 obj`\n- `/Author (anonymous) /CreationDate (D:20261216091049+00'00') /Creator (anonymous) /Keywords () /ModDate (D:20261216091049`\n- `/Subject (unspecified) /Title (Quarterly Security Audit Summary) /Trapped /False`\n- `6 0 obj`\n\n## 3. Comportamento na Detonação Dinâmica e Sessão Visual\n- **Vídeo da Detonação Gravado**: `session_recording.mp4` (`632,962 bytes (618.13 KB)`)\n- **Captura de Tela (Keyframe)**: `session_keyframe.png`\n- **Conexões de Rede Externas (C2) — `0 URLs` e `0 IPs externos`**:\n  - **URLs**: `Nenhuma URL externa detectada`\n  - **IPs**: `Nenhum endereço IP externo detectado`\n- **Chaves de Registro Monitoradas (`0 chaves`)**: `Nenhuma chave de registro detectada`\n\n## 4. Mapeamento Tático MITRE ATT&CK\n\n| ID Técnica | Tática (Tactic) | Nome da Técnica |\n|---|---|---|\n| `N/A` | Baseline Execution | Nenhuma técnica adversária hostil acionada |\n\n## 5. Recomendações de Resposta a Incidentes e Governança Zero Trust\n1. **Validação de Homologação (Application Allowlisting)**: Caso `quarterly_invoice_review.pdf` seja uma ferramenta ou script administrativo legítimo da equipe de TI/Suporte, cadastre uma política de permissão baseada exclusivamente no hash **SHA-256 (`eb74e33bc0cede2ba019a4f9d13cadf01b717ed74553fb09a048cb6b131c1feb`)** no **ThreatLocker Zero Trust Control Plane** para impedir adulterações futuras.\n2. **Monitoramento de Sub-Processos (EDR / Sysmon)**: Audite eventos de criação de processos filhos (Event ID 4688 / Sysmon Event ID 1) quando interpretadores (`powershell.exe`, `cmd.exe`, `/bin/bash`) forem invocados com parâmetros de elevação (`-Verb RunAs`) ou bypass (`-ExecutionPolicy Bypass`).\n3. **Bloqueio Preventivo (Se Não Reconhecido)**: Caso o artefato não pertença ao catálogo oficial de automação da organização, aplique bloqueio imediato do hash SHA-256 e utilize a regra YARA anexa neste relatório para varredura retroativa nos endpoints."
   },
   "pdf_report": "forensic_report.pdf"
 }

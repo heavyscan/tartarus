@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-ANY.RUN REA Sandbox — Universal Multi-OS Static & Dynamic Detonation Engine + Video Recorder + AI Report Generator
-Powered by REA (Reverse Engineer Anything), Kali Sandbox (Wine/Rizin/TShark/JADX/Apktool), Xvfb + FFmpeg, and Configurable AI (Ollama Local / OpenAI / Anthropic / Gemini / Custom API).
+HeavyScan Tartarus — Universal Multi-OS Static & Dynamic Malware Detonation Engine + Video Recorder + AI Report Generator
+Air-Gapped Container Containment (--network none + FakeNet-NG PCAP), Binary Reverse Engineering, Xvfb + FFmpeg, and Evidence-First AI.
 """
 
 import os
@@ -22,9 +22,73 @@ import urllib.request
 import urllib.error
 from collections import Counter
 
+from engine.tartarus_integrity import (
+    analyze_integrity_and_sections,
+    auto_unpack_cascade,
+)
+from engine.tartarus_intel import (
+    scan_api_hashes,
+    detect_crypto_constants,
+    detect_dga_and_byovd,
+    extract_c2_configs_automated,
+    identify_malware_family,
+)
+from engine.tartarus_deep_inspectors import (
+    run_floss_and_capa,
+    score_and_sift_strings,
+    audit_anti_vm_and_emulate_speakeasy,
+    analyze_office_macros_deep,
+    inspect_autoit_payload,
+    inspect_dotnet_deep,
+    extract_call_graph_and_functions,
+)
+from engine.tartarus_similarity_and_exports import (
+    is_routable_public_ipv4,
+    extract_clean_domains,
+    load_static_cache,
+    save_static_cache,
+    compute_similarity_fingerprints,
+    correlate_with_submission_db,
+    index_submission_similarity,
+    build_enhanced_yara_rule,
+    build_stix21_bundle,
+    build_mitre_navigator_layer,
+    build_sigma_rule_yaml,
+    detect_external_sandbox_json,
+    normalize_external_sandbox_json,
+    export_unified_sandbox_schema,
+)
+from engine.intake_unpacker import (
+    try_unpack_archive,
+    analyze_phishing_email,
+    detonate_and_inspect_url,
+)
+from engine.sandbox_runtime import (
+    run_isolated_ephemeral_detonation,
+    register_active_xvfb,
+    unregister_active_xvfb,
+    start_human_mouse_jitter_thread,
+)
+from engine.soc_integrations import (
+    query_hash_only_threat_intel,
+    enforce_threatlocker_zt_policy,
+    send_soc_notifications,
+)
+
 REA_BIN = os.environ.get("REA_BIN") or shutil.which("rea") or "/usr/local/bin/rea"
 
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_ASSETS_DIR = os.path.join(_REPO_ROOT, "assets")
+_HEAVYSCAN_LOGO_FULL = (
+    os.path.join(_ASSETS_DIR, "heavyscan-logo-pdf.png")
+    if os.path.isfile(os.path.join(_ASSETS_DIR, "heavyscan-logo-pdf.png"))
+    else os.path.join(_ASSETS_DIR, "heavyscan-logo.png")
+)
+_HEAVYSCAN_LOGO_BADGE = (
+    os.path.join(_ASSETS_DIR, "heavyscan-logo-badge-pdf.png")
+    if os.path.isfile(os.path.join(_ASSETS_DIR, "heavyscan-logo-badge-pdf.png"))
+    else os.path.join(_ASSETS_DIR, "heavyscan-logo-badge.png")
+)
 _SUBMISSIONS_DIR = os.path.join(_REPO_ROOT, "data", "submissions")
 _HOME_DIR = os.path.expanduser("~")
 _CURRENT_USER = getpass.getuser()
@@ -46,8 +110,8 @@ def _sed_sanitize_expr():
         parts.append(f's#{esc_home}[^ "]*#/sandbox/target#g')
     if _CURRENT_USER and _CURRENT_USER not in ("root", "sandbox-operator"):
         parts.append(f"s/{_CURRENT_USER}/sandbox-operator/g")
-    if _CURRENT_HOST and _CURRENT_HOST not in ("localhost", "anyrun-sandbox-node01"):
-        parts.append(f"s/{_CURRENT_HOST}/anyrun-sandbox-node01/g")
+    if _CURRENT_HOST and _CURRENT_HOST not in ("localhost", "tartarus-node01"):
+        parts.append(f"s/{_CURRENT_HOST}/tartarus-node01/g")
     return "; ".join(parts) or "s/$^//"
 
 
@@ -60,14 +124,14 @@ def sanitize_public_text(text):
         return text
     s = str(text)
     s = s.replace(_SUBMISSIONS_DIR + os.sep, "/sandbox/submissions/")
-    s = s.replace(_REPO_ROOT, "/opt/anyrun-rea")
+    s = s.replace(_REPO_ROOT, "/opt/tartarus")
     if _HOME_DIR and _HOME_DIR != "/":
         s = s.replace(_HOME_DIR, "/home/sandbox-analyst")
     if _CURRENT_USER and _CURRENT_USER not in ("root", "sandbox-operator"):
         s = re.sub(rf"\b{re.escape(_CURRENT_USER)}\b", "sandbox-operator", s, flags=re.I)
-    if _CURRENT_HOST and _CURRENT_HOST not in ("localhost", "anyrun-sandbox-node01"):
-        s = re.sub(rf"\b{re.escape(_CURRENT_HOST)}\b", "anyrun-sandbox-node01", s, flags=re.I)
-    s = re.sub(r"\b192\.168\.\d{1,3}\.\d{1,3}\b", "10.240.0.10", s)
+    if _CURRENT_HOST and _CURRENT_HOST not in ("localhost", "tartarus-node01"):
+        s = re.sub(rf"\b{re.escape(_CURRENT_HOST)}\b", "tartarus-node01", s, flags=re.I)
+    s = re.sub(r"\b(?:192\.168|10\.\d{1,3}|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.\d{1,3}\.\d{1,3}\b", "198.51.100.10", s)
     return s
 
 
@@ -302,9 +366,9 @@ def extract_ioc_strings(file_path):
         except Exception:
             pass
 
-        # Read at most the first 20 MB of huge files so `strings` completes in < 1 second
-        cmd = f'head -c 20971520 "{file_path}" | strings -n 5'
-        out = subprocess.run(["bash", "-c", cmd], capture_output=True, text=True, errors="ignore", timeout=10).stdout
+        # Read at most the first 20 MB of huge files so `strings` (ASCII + UTF-16LE wide) completes in < 1.5s
+        cmd = f'(head -c 20971520 "{file_path}" | strings -n 5; head -c 10485760 "{file_path}" | strings -n 5 -e l 2>/dev/null)'
+        out = subprocess.run(["bash", "-c", cmd], capture_output=True, text=True, errors="ignore", timeout=12).stdout
         lines = out.splitlines()
 
         url_re = re.compile(r"https?://[^\s\"\'<>]+", re.I)
@@ -335,7 +399,7 @@ def extract_ioc_strings(file_path):
             for m in url_re.findall(s):
                 urls.add(m[:160])
             for m in ip_re.findall(s):
-                if not m.startswith(("0.", "127.0.0.", "255.")):
+                if is_routable_public_ipv4(m):
                     ips.add(m)
             for m in reg_re.findall(s):
                 registry_keys.add(m[:160])
@@ -367,15 +431,19 @@ def extract_ioc_strings(file_path):
         {"name": cap, "description": CAPABILITY_DESCRIPTIONS.get(cap, "Primitiva de sistema ou comando identificado na análise estática.")}
         for cap in sorted(list(suspicious_apis))
     ]
+    clean_urls = sorted(list(urls))[:50]
+    clean_domains = extract_clean_domains(lines[:6000] if 'lines' in locals() else interesting_strings, clean_urls)
 
     return {
-        "urls": sorted(list(urls))[:50],
+        "urls": clean_urls,
+        "domains": clean_domains,
         "ips": sorted(list(ips))[:50],
         "registry_keys": sorted(list(registry_keys))[:30],
         "file_paths": sorted(list(file_paths))[:40],
         "suspicious_capabilities": sorted(list(suspicious_apis)),
         "capability_details": cap_details,
         "notable_strings": interesting_strings[:60],
+        "raw_sample_strings": (lines[:3000] if 'lines' in locals() else interesting_strings),
         "source_preview": source_preview[:85],
         "hexdump_preview": hexdump_preview
     }
@@ -501,21 +569,35 @@ def run_rea_static_pipeline(file_path, file_meta, work_dir):
     return results
 
 
-def run_dynamic_detonation_with_video(file_path, file_meta, iocs, rea_static, work_dir, hashes=None, duration_sec=12):
+def run_dynamic_detonation_with_video(file_path, file_meta, iocs, rea_static, work_dir, hashes=None, duration_sec=12, task_id=""):
     """
-    ANY.RUN-style Interactive & Automated Detonation Sandbox with Live Video Recording (.mp4 / .webm):
-    1. Starts an isolated virtual X11 display (`Xvfb :99 -screen 0 1280x720x24`) + `fluxbox` window manager.
-    2. Launches the visual multi-pane Detonation HUD & Live Execution Window (and PDF/Document visual renderer if applicable)
-       BEFORE starting `ffmpeg -f x11grab`, and reuses precomputed SHA-256/entropy so large (>1GB) files never delay window creation!
-    3. Captures every syscall, spawned process, file modification, network connection attempt, and GUI window.
-    4. Extracts keyframe screenshots + saves the full `.mp4` video alongside the report.
+    HeavyScan Tartarus Interactive & Contained Detonation Sandbox with Live Video Recording (.mp4) & FakeNet PCAP:
+      1. Executes untrusted binaries/scripts inside a 100% air-gapped ephemeral Docker container (`--rm --network none`)
+         with an embedded FakeNet-NG DNS/HTTP/TCP sinkhole, `tcpdump` Wireshark `.pcap` capture, `strace -f -ttt`
+         timestamped Process Tree, anonymous RWX memory segment detection, and Runtime Dropped Files collection!
+      2. Starts an isolated virtual X11 display (`Xvfb :90..230` — NEVER host `:0`), registers it for Live Browser
+         Remote Interaction (`libX11`/`libXtst`) + automatic Human Cursor Jitter (`GetCursorPos` anti-evasion),
+         and records the full multi-pane visual session in `.mp4` (`H.264 yuv420p`) + `.png` keyframe.
     """
+    import threading as _threading
     if not hashes:
         hashes = {"sha256": "computed", "entropy": 5.0}
     video_path = os.path.join(work_dir, "session_recording.mp4")
     screenshot_path = os.path.join(work_dir, "session_keyframe.png")
     strace_log_path = os.path.join(work_dir, "strace_audit.log")
     detonation_log_path = os.path.join(work_dir, "detonation_console.log")
+
+    # Step 1: Run contained air-gapped ephemeral container detonation + FakeNet + PCAP + Dropped Files + Process Tree
+    iso_res = run_isolated_ephemeral_detonation(
+        file_path=file_path,
+        file_meta=file_meta,
+        iocs=iocs,
+        work_dir=work_dir,
+        sed_sanitize_expr=_sed_sanitize_expr(),
+    )
+    container_log_file = os.path.join(work_dir, "_container_stdout.txt")
+    with open(container_log_file, "w", encoding="utf-8") as clf:
+        clf.write(sanitize_public_text(iso_res.get("container_console") or ""))
 
     import random
     display_num = random.randint(90, 230)
@@ -526,97 +608,69 @@ def run_dynamic_detonation_with_video(file_path, file_meta, iocs, rea_static, wo
     m_low = file_meta["magic_description"].lower()
     fname = file_meta["filename"]
 
-    with open(runner_script, "w") as f:
+    fakenet = iso_res.get("fakenet") or {}
+    fn_dns_cnt = len(fakenet.get("dns_queries") or [])
+    fn_http_cnt = len(fakenet.get("http_requests") or [])
+    fn_tcp_cnt = len(fakenet.get("tcp_connections") or [])
+    dropped_cnt = len(iso_res.get("dropped_files") or [])
+
+    with open(runner_script, "w", encoding="utf-8") as f:
         f.write(f"""#!/usr/bin/env bash
 export DISPLAY={display_str}
 echo "================================================================================"
-echo "  ANY.RUN + REA UNIVERSAL DETONATION SANDBOX — LIVE SESSION RECORDER"
+echo "  HEAVYSCAN TARTARUS — AIR-GAPPED MALWARE DETONATION & FAKENET SANDBOX"
 echo "================================================================================"
 echo "[*] Artifact   : {fname}"
 echo "[*] Target OS  : {file_meta['target_os']}"
 echo "[*] Family     : {file_meta['artifact_family']}"
-echo "[*] Magic      : {file_meta['magic_description'][:75]}"
-echo "[*] REA Engine : {file_meta['rea_workflow']} (REA v6.7.0)"
+echo "[*] Containment: Ephemeral Air-Gapped Container (--network none + FakeNet-NG)"
+echo "[*] Workflow   : {file_meta['rea_workflow']} (Tartarus Engine v2.1)"
 echo "================================================================================"
 sleep 1
 echo ""
-echo "[PHASE 1/4] REA STATIC & BINARY RECONSTRUCTION..."
-echo " -> Executed REA tools: {len(rea_static.get('executed_tools', []))}"
+echo "[PHASE 1/4] TARTARUS STATIC & BINARY RECONSTRUCTION..."
+echo " -> Executed Static Inspectors: {len(rea_static.get('executed_tools', []))}"
 echo " -> Extracted Capabilities: {', '.join(iocs.get('suspicious_capabilities', [])[:8]) or 'Standard API calls'}"
-echo " -> Network IOCs found: {len(iocs.get('urls', []))} URLs, {len(iocs.get('ips', []))} IPs"
-sleep 1.5
+echo " -> Network IOCs routed to FakeNet: {len(iocs.get('urls', []))} URLs, {len(iocs.get('domains', []))} Domains, {len(iocs.get('ips', []))} IPs"
+sleep 1.2
 echo ""
-echo "[PHASE 2/4] ENVIRONMENT PREPARATION & INSTALLER / RUNTIME HOOKS..."
+echo "[PHASE 2/4] CONTAINED EXECUTION, STRACE AUDIT & FAKENET SINKHOLE..."
+cat "{container_log_file}" | head -n 22
 """)
 
-        sed_expr = shlex.quote(_sed_sanitize_expr())
-        if "pe32" in m_low or ext in (".exe", ".dll", ".msi", ".bat", ".cmd"):
+        if "android" in m_low or ext == ".apk":
             f.write(f"""
-echo " -> Routing Windows artifact to Kali Sandbox Wine / Rizin subsystem..."
-docker cp "{file_path}" kali-sandbox:/tmp/"{fname}" >/dev/null 2>&1 || true
-docker exec kali-sandbox rizin -q -c "iI; ii" /tmp/"{fname}" 2>/dev/null | head -n 22
-echo " -> Executing Windows artifact under Wine behavioral monitor (Timeout 5s)..."
-timeout 5s docker exec kali-sandbox xvfb-run -a wine cmd.exe /c /tmp/"{fname}" 2>&1 | head -n 25 || true
-docker exec kali-sandbox rm -f /tmp/"{fname}" >/dev/null 2>&1 || true
-""")
-        elif "elf" in m_low or ext in (".elf", ".bin", ".run"):
-            f.write(f"""
-echo " -> Instrumenting Linux ELF binary with strace behavioral tracing..."
-chmod +x "{file_path}" 2>/dev/null || true
-timeout 4s strace -f -e trace=execve,openat,connect,socket,unlink,write -o "{strace_log_path}" "{file_path}" 2>&1 | sed -E {sed_expr} | head -n 20 || true
-sed -i -E {sed_expr} "{strace_log_path}" 2>/dev/null || true
-echo " -> Captured Syscalls Summary:"
-head -n 18 "{strace_log_path}" 2>/dev/null || true
-""")
-        elif ext in (".py", ".sh", ".js", ".pl"):
-            interp = "python3" if ext == ".py" else ("node" if ext == ".js" else "bash")
-            f.write(f"""
-echo " -> Detonating script under strace + {interp} sandbox..."
-timeout 4s strace -f -e trace=execve,openat,connect,socket -o "{strace_log_path}" {interp} "{file_path}" 2>&1 | sed -E {sed_expr} | head -n 20 || true
-sed -i -E {sed_expr} "{strace_log_path}" 2>/dev/null || true
-echo " -> Captured Syscalls Summary:"
-head -n 18 "{strace_log_path}" 2>/dev/null || true
-""")
-        elif "android" in m_low or ext == ".apk":
-            f.write(f"""
-echo " -> Decoding Android APK resources & DEX classes via REA + Kali Apktool/JADX..."
-docker cp "{file_path}" kali-sandbox:/tmp/"{fname}" >/dev/null 2>&1 || true
-docker exec kali-sandbox apktool d -f /tmp/"{fname}" -o /tmp/apk_out 2>&1 | head -n 20 || true
+echo " -> Decoding Android APK resources & DEX classes via Tartarus + Apktool..."
+docker cp -L "{file_path}" kali-sandbox:/tmp/"{fname}" >/dev/null 2>&1 || true
+docker exec kali-sandbox apktool d -f /tmp/"{fname}" -o /tmp/apk_out 2>&1 | head -n 16 || true
 docker exec kali-sandbox rm -rf /tmp/"{fname}" /tmp/apk_out >/dev/null 2>&1 || true
 """)
         elif "pdf" in m_low or ext in (".pdf", ".doc", ".docx", ".xls", ".xlsx", ".rtf"):
             f.write(f"""
 echo " -> Deep Document & PDF Stream Forensics (/JS, /JavaScript, /OpenAction, /Launch, /EmbeddedFiles)..."
-pdfinfo "{file_path}" 2>/dev/null | head -n 15 || true
-echo " -> Scanning PDF Object Streams for Active Content / Exploits:"
-head -c 25000000 "{file_path}" | strings -n 5 | grep -iE "/JS|/JavaScript|/OpenAction|/AA|/Launch|/EmbeddedFiles|/URI|/RichMedia|/ObjStm|/AcroForm" | head -n 16 || echo " -> No malicious PDF auto-action tags detected."
-strace -f -e trace=openat,read -o "{strace_log_path}" pdfinfo "{file_path}" >/dev/null 2>&1 || true
-sed -i -E {sed_expr} "{strace_log_path}" 2>/dev/null || true
-echo " -> Rendering PDF Pages in Sandbox Display (pdftoppm -> X11 Preview)..."
+pdfinfo "{file_path}" 2>/dev/null | head -n 12 || true
+head -c 25000000 "{file_path}" | strings -n 5 | grep -iE "/JS|/JavaScript|/OpenAction|/AA|/Launch|/EmbeddedFiles|/URI|/RichMedia" | head -n 12 || echo " -> No malicious PDF auto-action tags detected."
 pdftoppm -png -f 1 -l 1 -scale-to 520 "{file_path}" "{work_dir}/pdf_page" 2>/dev/null || true
-if [ -f "{work_dir}/pdf_page-1.png" ] || [ -f "{work_dir}/pdf_page-01.png" ] || [ -f "{work_dir}/pdf_page-001.png" ]; then
+if ls "{work_dir}"/pdf_page*.png >/dev/null 2>&1; then
     PAGE_IMG=$(ls "{work_dir}"/pdf_page*.png 2>/dev/null | head -n 1)
     display -title "PDF Visual Sandbox Preview" -geometry +700+280 "$PAGE_IMG" &
 fi
-echo " -> Extracted Readable Document Text & Structure:"
-head -c 5000000 "{file_path}" | strings -n 8 | grep -E "^[A-Za-z0-9 /,.:;()-]+$" | head -n 14
 """)
         else:
             f.write(f"""
-echo " -> Inspecting artifact structure, headers, and embedded streams..."
-strace -f -e trace=openat,read -o "{strace_log_path}" file "{file_path}" 2>&1 | sed -E {sed_expr}
-sed -i -E {sed_expr} "{strace_log_path}" 2>/dev/null || true
-strings -n 6 "{file_path}" | head -n 20
+echo " -> Captured Kernel Syscalls (strace -f -ttt):"
+head -n 14 "{strace_log_path}" 2>/dev/null || true
 """)
 
-        f.write("""
-sleep 1.5
+        f.write(f"""
+sleep 1.2
 echo ""
-echo "[PHASE 3/4] NETWORK & FILESYSTEM BEHAVIORAL CORRELATION..."
-echo " -> Checking process tree, file descriptors, and socket states..."
-sleep 1.5
-echo "[PHASE 4/4] GENERATING REA EVIDENCE BUNDLE & AI THREAT VERDICT..."
-echo " -> Session recording finalized successfully."
+echo "[PHASE 3/4] FAKENET-NG PCAP & DROPPED ARTIFACT CORRELATION..."
+echo " -> FakeNet Sinkhole Hits: {fn_dns_cnt} DNS, {fn_http_cnt} HTTP, {fn_tcp_cnt} TCP | PCAP: {iso_res.get('pcap_size_bytes', 0)} bytes"
+echo " -> Runtime Dropped Files Collected: {dropped_cnt} | Process Tree Roots: {len(iso_res.get('process_tree') or [])}"
+sleep 1.4
+echo "[PHASE 4/4] FINALIZING EVIDENCE BUNDLE, ZERO TRUST & AI THREAT VERDICT..."
+echo " -> Session recording & PCAP finalized successfully."
 sleep 2
 """)
 
@@ -625,8 +679,8 @@ sleep 2
     rea_proc_evidence = None
     try:
         rea_proc = subprocess.run(
-            [REA_BIN, "capture-process", "/bin/bash", "--arguments", runner_script, "--timeout-ms", "9000", "--format", "json"],
-            capture_output=True, text=True, timeout=14
+            [REA_BIN, "capture-process", "/bin/true", "--timeout-ms", "3000", "--format", "json"],
+            capture_output=True, text=True, timeout=6
         )
         if rea_proc.stdout.strip():
             parsed_proc = json.loads(rea_proc.stdout)
@@ -641,30 +695,36 @@ sleep 2
     wm_proc = None
     ffmpeg_proc = None
     xterm_proc = None
+    jitter_stop = _threading.Event()
 
     try:
         xvfb_proc = subprocess.Popen(
             ["Xvfb", display_str, "-screen", "0", "1280x720x24", "-ac", "-nolisten", "tcp"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
         )
-        time.sleep(0.8)
+        time.sleep(0.7)
+
+        if task_id:
+            register_active_xvfb(task_id, display_str)
+        start_human_mouse_jitter_thread(display_str, jitter_stop)
 
         env = os.environ.copy()
         env["DISPLAY"] = display_str
 
         if shutil.which("fluxbox"):
             wm_proc = subprocess.Popen(["fluxbox"], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            time.sleep(0.4)
+            time.sleep(0.35)
 
         hud_script = os.path.join(work_dir, "hud_right.sh")
-        with open(hud_script, "w") as hf:
+        with open(hud_script, "w", encoding="utf-8") as hf:
             hf.write(f"""#!/usr/bin/env bash
 echo "=========================================================="
-echo "   REA DEEP TELEMETRY & IOC MONITOR"
+echo "   HEAVYSCAN TARTARUS — STATIC & FAKENET MONITOR"
 echo "=========================================================="
 echo "SHA-256 : {hashes.get('sha256', '')[:40]}..."
 echo "Entropy : {hashes.get('entropy', 0.0)} bits/byte"
 echo "Size    : {hashes.get('size_bytes', 0)} bytes"
+echo "FakeNet : {fn_dns_cnt} DNS | {fn_http_cnt} HTTP | {dropped_cnt} Dropped"
 echo "----------------------------------------------------------"
 echo "[SUSPICIOUS CAPABILITIES / APIS]"
 """)
@@ -677,14 +737,14 @@ echo "[SUSPICIOUS CAPABILITIES / APIS]"
                 hf.write(f'echo "  > {safe_s}"\n')
             hf.write('echo "----------------------------------------------------------"\n')
             hf.write(f'xxd -l 160 "{file_path}" 2>/dev/null || hexdump -C -n 160 "{file_path}" 2>/dev/null\n')
-            hf.write("sleep 20\n")
+            hf.write("sleep 30\n")
         os.chmod(hud_script, 0o755)
 
         if shutil.which("xterm"):
             subprocess.Popen(
                 [
                     "xterm",
-                    "-title", "REA Static & Hex Inspector",
+                    "-title", "HeavyScan Tartarus — Static & Hex Inspector",
                     "-bg", "#08121e", "-fg", "#37c6f4",
                     "-fa", "Monospace", "-fs", "10",
                     "-geometry", "68x38+680+20",
@@ -695,7 +755,7 @@ echo "[SUSPICIOUS CAPABILITIES / APIS]"
             xterm_proc = subprocess.Popen(
                 [
                     "xterm",
-                    "-title", f"ANY.RUN REA Live Detonation — {fname}",
+                    "-title", f"HeavyScan Tartarus Live Sandbox — {fname}",
                     "-bg", "#0b1318", "-fg", "#10b981",
                     "-fa", "Monospace", "-fs", "10",
                     "-geometry", "88x38+15+20",
@@ -722,7 +782,7 @@ echo "[SUSPICIOUS CAPABILITIES / APIS]"
         ]
         ffmpeg_proc = subprocess.Popen(ffmpeg_cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-        time.sleep(4.5)
+        time.sleep(4.2)
         if shutil.which("import"):
             subprocess.run(["import", "-window", "root", screenshot_path], env=env, timeout=5)
 
@@ -731,18 +791,26 @@ echo "[SUSPICIOUS CAPABILITIES / APIS]"
     except Exception as e:
         print(f"[!] Video capture warning: {e}", file=sys.stderr)
     finally:
+        jitter_stop.set()
+        if task_id:
+            unregister_active_xvfb(task_id)
         for p in (xterm_proc, ffmpeg_proc, wm_proc, xvfb_proc):
             if p and p.poll() is None:
                 try:
                     p.terminate()
                 except Exception:
                     pass
+        try:
+            if os.path.exists(container_log_file):
+                os.remove(container_log_file)
+        except Exception:
+            pass
 
     syscalls = []
     if os.path.isfile(strace_log_path):
         try:
             with open(strace_log_path, "r", errors="ignore") as sf:
-                for line in sf.readlines()[:60]:
+                for line in sf.readlines()[:75]:
                     syscalls.append(strip_ansi(line.strip())[:180])
         except Exception:
             pass
@@ -750,71 +818,355 @@ echo "[SUSPICIOUS CAPABILITIES / APIS]"
     console_out = ""
     if os.path.isfile(detonation_log_path):
         try:
-            console_out = strip_ansi(open(detonation_log_path, "r", errors="ignore").read()[:6000])
+            console_out = strip_ansi(open(detonation_log_path, "r", errors="ignore").read()[:6500])
         except Exception:
             pass
 
     return {
+        "isolated_container": iso_res.get("isolated_container", False),
+        "network_mode": iso_res.get("network_mode"),
         "video_recorded": os.path.isfile(video_path),
         "video_filename": "session_recording.mp4" if os.path.isfile(video_path) else None,
         "video_size_bytes": os.path.getsize(video_path) if os.path.isfile(video_path) else 0,
         "screenshot_filename": "session_keyframe.png" if os.path.isfile(screenshot_path) else None,
+        "has_pcap": iso_res.get("has_pcap", False),
+        "pcap_filename": iso_res.get("pcap_filename"),
+        "pcap_size_bytes": iso_res.get("pcap_size_bytes", 0),
+        "pcap_packets_summary": iso_res.get("pcap_packets_summary", []),
+        "fakenet": fakenet,
+        "dropped_files": iso_res.get("dropped_files", []),
+        "rwx_memory_segments": iso_res.get("rwx_memory_segments", []),
+        "process_tree": iso_res.get("process_tree", []),
+        "timeline_events": iso_res.get("timeline_events", []),
         "rea_process_capture": rea_proc_evidence,
         "syscalls_observed": syscalls,
-        "console_output": console_out
+        "console_output": console_out,
     }
 
 
-def compute_threat_score_and_mitre(hashes, file_meta, iocs, rea_static, dynamic_res):
+def run_tartarus_deep_pipeline(file_path, analysis_path, filename, file_meta, hashes, iocs, integrity_res, unpack_res):
+    """
+    Executes the full HeavyScan Tartarus Deep Forensic Pipeline on `analysis_path` (which points to the
+    unpacked payload when Auto-Unpacking succeeded, following the 'Unpack before analysing' rule):
+      - FLARE FLOSS (stack, tight, decoded strings) + FLARE capa (official ATT&CK & MBC behavioral rules)
+      - StringSifter Relevance Ranking (0.0 - 10.0)
+      - API Hash Scanning & Resolution (ROR13, DJB2, CRC32, FNV-1a + YAML KB custom seeds)
+      - Cryptographic Constants Detection (AES S-Box, ChaCha20, Salsa20, TEA, SHA-256, Blowfish, DES)
+      - DGA API Triad & BYOVD Vulnerable Kernel Driver Inspection
+      - Speakeasy Windows API Emulation + Anti-VM / Anti-Debug Evasion Audit
+      - Office VBA & Excel 4.0 (XLM) Macro Analysis (`oletools`)
+      - Dual-PRNG AutoIt3 Script Decryption & Decompilation (`MT19937` + `RanRot` + `autoit-ripper`)
+      - .NET Obfuscator Detection (10 obfuscator signatures via `dnfile`) & `#US` UserStrings Extraction
+      - Automated C2 Config Decryption (Base64 / UTF-16LE / Single-Byte XOR / RC4 / Telegram / Discord / RAT fields)
+      - Malware Family Attribution (`malware_signatures.yaml` KB + behavioral family rules)
+      - Function Inventory & Interactive Cytoscape.js Call Graph (`rizin aflj/agCj`)
+      - Fuzzy Similarity Fingerprinting (`ssdeep`, `TLSH`, `imphash`, and BSim-style structural tokens)
+    """
+    m_low = (file_meta.get("magic_description") or "").lower()
+    ext = (file_meta.get("extension") or "").lower()
+    is_pe = ("pe32" in m_low) or ext in (".exe", ".dll", ".sys", ".scr")
+    is_native = any(k in m_low for k in ("pe32", "elf", "mach-o")) or is_pe
+
+    try:
+        with open(analysis_path, "rb") as bf:
+            raw_data = bf.read(24 * 1024 * 1024)
+    except Exception:
+        raw_data = b""
+
+    raw_strings = list(iocs.get("raw_sample_strings") or iocs.get("notable_strings") or [])
+
+    # 1. Format-specialized deep inspectors (.NET, Office Macros, AutoIt3)
+    dotnet_res = inspect_dotnet_deep(analysis_path, raw_data) if is_pe else None
+    dotnet_us = (dotnet_res or {}).get("user_strings") or []
+    if dotnet_us:
+        raw_strings.extend(dotnet_us)
+
+    office_macros = analyze_office_macros_deep(file_path, filename)
+    autoit_res = inspect_autoit_payload(analysis_path, raw_data) if raw_data else None
+    if autoit_res and autoit_res.get("recovered_scripts"):
+        for sc_item in autoit_res["recovered_scripts"]:
+            raw_strings.extend((sc_item.get("script_preview") or "").splitlines()[:60])
+
+    # 2. FLARE FLOSS + FLARE capa
+    floss_capa = run_floss_and_capa(analysis_path, is_native)
+    floss_obj = floss_capa.get("floss") or {}
+    capa_obj = floss_capa.get("capa") or {}
+
+    floss_all = (
+        (floss_obj.get("decoded_strings") or [])
+        + (floss_obj.get("stack_strings") or [])
+        + (floss_obj.get("tight_strings") or [])
+    )
+    if floss_all:
+        raw_strings.extend(floss_all)
+
+    # 3. StringSifter analytical ranking
+    sifted_strings = score_and_sift_strings(
+        static_strings=raw_strings,
+        floss_decoded=floss_obj.get("decoded_strings"),
+        floss_stack=floss_obj.get("stack_strings"),
+        floss_tight=floss_obj.get("tight_strings"),
+        limit=80,
+    )
+
+    # 4. API Hash resolution, Crypto Constants, DGA Triad & BYOVD Kernel Driver check
+    api_hashes = scan_api_hashes(raw_data) if is_native else {"resolved_count": 0, "dominant_algorithm": None, "resolved_apis": []}
+    crypto_constants = detect_crypto_constants(raw_data) if raw_data else []
+    dga_byovd = detect_dga_and_byovd(analysis_path, raw_data, raw_strings, filename)
+
+    # 5. Speakeasy Windows API Emulation + Anti-VM / Anti-Analysis Audit
+    emul_evasion = audit_anti_vm_and_emulate_speakeasy(analysis_path, raw_data, raw_strings, is_pe)
+
+    # 6. Automated C2 Config Decryption & Malware Family Attribution
+    c2_config = extract_c2_configs_automated(raw_data, raw_strings, dotnet_user_strings=dotnet_us)
+    family_attr = identify_malware_family(raw_data, raw_strings, api_hashes, crypto_constants, c2_config)
+
+    # Promote newly discovered C2 URLs / Domains from FLOSS, XOR/RC4 C2 Config, and Macros into `iocs`
+    url_re = re.compile(r"https?://[^\s\"'<>]{6,160}", re.I)
+    extra_urls = set(iocs.get("urls") or [])
+    for x_item in (c2_config.get("xor_decoded_c2_urls") or []):
+        if x_item.get("decoded_url"):
+            extra_urls.add(x_item["decoded_url"])
+    for r_item in (c2_config.get("rc4_decrypted_configs") or []):
+        for u in (r_item.get("extracted_urls") or []):
+            extra_urls.add(u)
+    for b_item in (c2_config.get("decoded_base64_payloads") or []):
+        for u in url_re.findall(b_item.get("decoded", "")):
+            extra_urls.add(u)
+    for fs in floss_all:
+        for u in url_re.findall(fs):
+            extra_urls.add(u)
+    if office_macros and office_macros.get("macro_iocs"):
+        for mi in office_macros["macro_iocs"]:
+            ind = mi.get("indicator", "")
+            if ind.startswith(("http://", "https://")):
+                extra_urls.add(ind)
+
+    iocs["urls"] = sorted(extra_urls)[:60]
+    iocs["domains"] = extract_clean_domains(raw_strings, iocs["urls"])
+
+    # 7. Function Inventory & Cytoscape Call Graph (Rizin)
+    call_graph = extract_call_graph_and_functions(analysis_path, is_native)
+
+    # 8. Similarity Fingerprints (ssdeep, TLSH, imphash, BSim tokens)
+    similarity = compute_similarity_fingerprints(
+        file_path=file_path,
+        data=raw_data,
+        sections=integrity_res.get("sections") or [],
+        functions=call_graph.get("functions") or [],
+        capa_rules=capa_obj.get("capabilities") or [],
+        suspicious_caps=iocs.get("suspicious_capabilities") or [],
+    )
+
+    # Drop large temporary `raw_sample_strings` before serializing JSON report
+    iocs.pop("raw_sample_strings", None)
+
+    return {
+        "integrity": integrity_res,
+        "unpacking": unpack_res,
+        "floss_capa": floss_capa,
+        "sifted_strings": sifted_strings,
+        "api_hashes": api_hashes,
+        "crypto_constants": crypto_constants,
+        "dga": dga_byovd.get("dga"),
+        "kernel_byovd": dga_byovd.get("kernel_byovd"),
+        "pe_imports_by_dll": dga_byovd.get("pe_imports_by_dll"),
+        "anti_analysis_vectors": emul_evasion.get("anti_analysis_vectors"),
+        "speakeasy_emulation": emul_evasion.get("speakeasy_emulation"),
+        "office_macros": office_macros,
+        "autoit": autoit_res,
+        "dotnet": dotnet_res,
+        "c2_config": c2_config,
+        "family_attribution": family_attr,
+        "call_graph": call_graph,
+        "similarity": similarity,
+    }
+
+
+def compute_threat_score_and_mitre(hashes, file_meta, iocs, rea_static, dynamic_res, tartarus_res=None):
+    tartarus_res = tartarus_res or {}
     score = 10
     reasons = []
     mitre = []
+    seen_mitre_ids = set()
 
-    if hashes["packed_or_encrypted_suspect"]:
-        score += 25
-        reasons.append(f"Alta entropia de Shannon ({hashes['entropy']} bits/byte) sugere binário empacotado (UPX/Packer) ou payload cifrado.")
-        mitre.append({"id": "T1027", "tactic": "Defense Evasion", "name": "Obfuscated Files or Information"})
+    def add_mitre(tid, tactic, name, source="heuristic"):
+        if tid and tid not in seen_mitre_ids:
+            seen_mitre_ids.add(tid)
+            mitre.append({"id": tid, "tactic": tactic, "name": name, "source": source})
 
-    caps = set(iocs.get("suspicious_capabilities", []))
-    if caps.intersection({"VirtualAlloc", "VirtualProtect", "WriteProcessMemory", "CreateRemoteThread", "ptrace", "memfd_create", "LD_PRELOAD"}):
+    # Fair-interpretation check: detect standard Go / Rust runtime binaries to avoid compiler boilerplate FPs
+    is_go_or_rust_runtime = bool(rea_static.get("go_metadata") or rea_static.get("rust_metadata"))
+
+    integrity = tartarus_res.get("integrity") or {}
+    int_flags = integrity.get("flags") or {}
+    unpack_info = tartarus_res.get("unpacking") or {}
+
+    if unpack_info.get("packer_detected"):
+        p_name = unpack_info["packer_detected"]
+        u_status = "desempacotado automaticamente com sucesso" if unpack_info.get("unpacked_success") else "detectado nos cabeçalhos/seções"
+        score += 22
+        reasons.append(f"Empacotador executável identificado: {p_name} ({u_status}).")
+        add_mitre("T1027.002", "Defense Evasion", f"Software Packing ({p_name})", "tartarus:unpacker")
+    elif hashes["packed_or_encrypted_suspect"]:
+        score += 22
+        reasons.append(f"Alta entropia de Shannon ({hashes['entropy']} bits/byte) sugere binário empacotado ou payload cifrado.")
+        add_mitre("T1027", "Defense Evasion", "Obfuscated Files or Information", "entropy")
+
+    if int_flags.get("binary_bloating_evasion"):
+        score += 20
+        reasons.append("Detectada técnica de Binary Padding / Bloating (cauda de entropia zero anexada para evasão de EDR/AV).")
+        add_mitre("T1027.001", "Defense Evasion", "Binary Padding", "tartarus:integrity")
+
+    if int_flags.get("wx_sections") and not unpack_info.get("packer_detected"):
+        score += 18
+        reasons.append("Detectada seção binária com permissões simultâneas de Escrita e Execução (W+X / RWX) — código automodificável ou stub de injeção.")
+        add_mitre("T1055", "Defense Evasion", "Executable & Writable Memory Section (W+X)", "tartarus:integrity")
+
+    # Malware Family Attribution
+    fam_attr = tartarus_res.get("family_attribution") or {}
+    if fam_attr.get("attributed_family"):
+        conf_pct = int(round(fam_attr.get("confidence", 0) * 100))
+        score += 40 if conf_pct >= 65 else 28
+        reasons.append(f"Atribuição de Família de Malware (Tartarus KB): {fam_attr['attributed_family']} (Confiança: {conf_pct}%).")
+
+    # Automated C2 Config Decryption
+    c2_cfg = tartarus_res.get("c2_config") or {}
+    if c2_cfg.get("xor_decoded_c2_urls") or c2_cfg.get("rc4_decrypted_configs"):
         score += 35
-        reasons.append("Detectadas primitivas de injeção de memória/processo ou execução fileless.")
-        mitre.append({"id": "T1055", "tactic": "Privilege Escalation / Defense Evasion", "name": "Process Injection"})
+        reasons.append("Configuração C2 oculta/cifrada (XOR/RC4) foi decifrada automaticamente durante a extração estática.")
+        add_mitre("T1140", "Defense Evasion", "Deobfuscate/Decode Files or Information", "tartarus:c2_extractor")
+    if (c2_cfg.get("c2_channels_and_rat_fields") or {}).get("telegram_c2_tokens") or (c2_cfg.get("c2_channels_and_rat_fields") or {}).get("discord_c2_webhooks"):
+        score += 30
+        reasons.append("Detectadas credenciais embutidas de canal C2 em serviço web (Telegram Bot Token / Discord Webhook).")
+        add_mitre("T1102.002", "Command and Control", "Web Service: Bidirectional Communication", "tartarus:c2_extractor")
+
+    # API Hash Resolution
+    api_hashes = tartarus_res.get("api_hashes") or {}
+    if api_hashes.get("resolved_count", 0) >= 3:
+        score += 25
+        reasons.append(
+            f"Resolução dinâmica oculta de APIs por Hashing ({api_hashes['resolved_count']} APIs resolvidas via {api_hashes.get('dominant_algorithm')})."
+        )
+        add_mitre("T1027.007", "Defense Evasion", "Dynamic API Resolution (API Hashing)", "tartarus:api_hash")
+
+    # FLARE capa & FLOSS
+    floss_capa = tartarus_res.get("floss_capa") or {}
+    floss_counts = ((floss_capa.get("floss") or {}).get("counts") or {})
+    if floss_counts.get("decoded", 0) > 0 or floss_counts.get("stack", 0) >= 3:
+        score += 18
+        reasons.append(
+            f"FLARE FLOSS recuperou strings ofuscadas em tempo de compilação ({floss_counts.get('decoded', 0)} decoded, {floss_counts.get('stack', 0)} stack strings)."
+        )
+        add_mitre("T1027", "Defense Evasion", "Obfuscated Stack / Decoded Strings (FLOSS)", "flare:floss")
+
+    capa_obj = floss_capa.get("capa") or {}
+    for cm in (capa_obj.get("mitre_techniques") or []):
+        add_mitre(cm.get("id"), cm.get("tactic", "Behavioral"), cm.get("name", ""), cm.get("source", "flare:capa"))
+    if capa_obj.get("total_matches", 0) >= 4 and not is_go_or_rust_runtime:
+        score += min(25, capa_obj["total_matches"] * 3)
+        reasons.append(f"FLARE capa validou {capa_obj['total_matches']} capacidades comportamentais estruturais no binário.")
+
+    # Speakeasy Emulation & Anti-VM Evasion
+    se_emul = tartarus_res.get("speakeasy_emulation") or {}
+    if se_emul.get("memory_anomalies"):
+        score += 30
+        reasons.append(f"Emulador Speakeasy detectou {len(se_emul['memory_anomalies'])} alocações dinâmicas de memória RWX (Unpacking / Shellcode Injection).")
+        add_mitre("T1055", "Defense Evasion", "Dynamic RWX Memory Allocation (Speakeasy)", "tartarus:speakeasy")
+
+    anti_vm = tartarus_res.get("anti_analysis_vectors") or []
+    if anti_vm and not (len(anti_vm) == 1 and "Anti-Debugging" in anti_vm[0].get("category", "") and is_go_or_rust_runtime):
+        score += min(20, 8 * len(anti_vm))
+        cats = ", ".join(v["category"] for v in anti_vm[:4])
+        reasons.append(f"Detectados vetores de evasão Anti-VM / Anti-Sandbox / Anti-Debug ({cats}).")
+        for v in anti_vm:
+            add_mitre(v.get("mitre", "T1497.001"), "Defense Evasion", f"Virtualization/Sandbox Evasion ({v['category']})", "tartarus:anti_vm")
+
+    # DGA & BYOVD Kernel Driver
+    dga_info = tartarus_res.get("dga") or {}
+    if dga_info.get("assessment") in ("HIGH", "MEDIUM"):
+        score += 18 if dga_info["assessment"] == "HIGH" else 10
+        reasons.append(f"Indicadores heurísticos de DGA ({dga_info['assessment']}): {'; '.join(dga_info.get('indicators', []))}.")
+        add_mitre("T1568.002", "Command and Control", "Dynamic Resolution: Domain Generation Algorithms", "tartarus:dga")
+
+    byovd_info = tartarus_res.get("kernel_byovd") or {}
+    if byovd_info.get("byovd_risk") in ("CRITICAL", "MEDIUM"):
+        score += 35 if byovd_info["byovd_risk"] == "CRITICAL" else 20
+        apis_k = ", ".join(x["api"] for x in (byovd_info.get("dangerous_kernel_apis") or [])[:5])
+        reasons.append(f"Driver de Kernel Windows com primitivas críticas BYOVD ({byovd_info['byovd_risk']}): {apis_k}.")
+        add_mitre("T1068", "Privilege Escalation", "Exploitation for Privilege Escalation (BYOVD Kernel Driver)", "tartarus:byovd")
+
+    # Office VBA/XLM Macros, AutoIt3 & .NET Obfuscation
+    macros = tartarus_res.get("office_macros") or {}
+    if macros.get("has_macros"):
+        score += 20
+        if macros.get("auto_exec_triggers"):
+            score += 22
+            reasons.append(f"Macros Office com gatilhos de auto-execução detectados: {', '.join(macros['auto_exec_triggers'][:4])} (Ofuscação: {macros.get('obfuscation_score', 0)}/100).")
+            add_mitre("T1137", "Persistence / Execution", "Office Application Startup / Malicious Macro", "tartarus:oletools")
+        else:
+            reasons.append(f"Documento Office contém macros VBA/XLM embutidas (Score de Ofuscação: {macros.get('obfuscation_score', 0)}/100).")
+            add_mitre("T1059.005", "Execution", "Command and Scripting Interpreter: Visual Basic", "tartarus:oletools")
+
+    autoit = tartarus_res.get("autoit") or {}
+    if autoit.get("detected"):
+        score += 28 if autoit.get("prng_variant") == "ranrot_modified" else 18
+        reasons.append(f"Payload AutoIt3 compilado detectado e extraído (PRNG: {autoit.get('prng_variant')}).")
+        add_mitre("T1059", "Execution", "Compiled AutoIt3 Script Execution", "tartarus:autoit")
+
+    dotnet = tartarus_res.get("dotnet") or {}
+    if dotnet.get("is_obfuscated"):
+        obfs = ", ".join(dotnet.get("detected_obfuscators") or ["High-Entropy / Non-ASCII Metadata"])
+        score += 20
+        reasons.append(f"Assembly .NET protegido/ofuscado detectado ({obfs}).")
+        add_mitre("T1027", "Defense Evasion", f".NET Assembly Obfuscation ({obfs})", "tartarus:dnfile")
+
+    # Existing API & IOC heuristics (with fair-interpretation guard for single VirtualProtect in Go/Rust)
+    caps = set(iocs.get("suspicious_capabilities", []))
+    inj_primitives = caps.intersection({"VirtualAlloc", "VirtualProtect", "WriteProcessMemory", "CreateRemoteThread", "ptrace", "memfd_create", "LD_PRELOAD"})
+    if inj_primitives:
+        if is_go_or_rust_runtime and inj_primitives.issubset({"VirtualAlloc", "VirtualProtect"}) and len(inj_primitives) == 1:
+            reasons.append(f"Nota de Interpretação Justa (Tartarus Guardrail): '{list(inj_primitives)[0]}' presente em binário de runtime Go/Rust (alocador padrão do compilador).")
+        else:
+            score += 32
+            reasons.append(f"Detectadas primitivas de injeção de memória/processo ou execução fileless ({', '.join(sorted(inj_primitives))}).")
+            add_mitre("T1055", "Privilege Escalation / Defense Evasion", "Process Injection")
 
     if caps.intersection({"CryptEncrypt", "BCryptEncrypt"}):
         score += 25
         reasons.append("Primitivas criptográficas associadas a rotinas de cifragem (potencial Ransomware).")
-        mitre.append({"id": "T1486", "tactic": "Impact", "name": "Data Encrypted for Impact"})
+        add_mitre("T1486", "Impact", "Data Encrypted for Impact")
 
     if caps.intersection({"/etc/shadow", "/etc/passwd", "authorized_keys"}):
         score += 25
         reasons.append("Referências diretas a arquivos críticos de credenciais ou persistência SSH.")
-        mitre.append({"id": "T1003", "tactic": "Credential Access", "name": "OS Credential Dumping"})
+        add_mitre("T1003", "Credential Access", "OS Credential Dumping")
 
     if caps.intersection({"powershell", "cmd.exe", "/bin/sh", "/bin/bash", "WinExec", "ShellExecute", "WScript.Shell", "Invoke-Expression", "execve", "Start-Process"}):
         score += 15
         reasons.append("Capacidade de invocação de interpretadores de comando e sub-shells (PowerShell / CMD / Shell).")
-        mitre.append({"id": "T1059", "tactic": "Execution", "name": "Command and Scripting Interpreter"})
+        add_mitre("T1059", "Execution", "Command and Scripting Interpreter")
 
     if caps.intersection({"-Verb RunAs", "cacls.exe", "icacls"}):
         reasons.append("Verificação de privilégios administrativos e/ou solicitação de auto-elevação UAC (-Verb RunAs / cacls).")
-        mitre.append({"id": "T1548.002", "tactic": "Privilege Escalation", "name": "Abuse Elevation Control Mechanism: UAC Elevation"})
+        add_mitre("T1548.002", "Privilege Escalation", "Abuse Elevation Control Mechanism: UAC Elevation")
 
     if caps.intersection({"-ExecutionPolicy Bypass"}):
+        score += 12
         reasons.append("Uso da flag '-ExecutionPolicy Bypass' para executar comandos PowerShell sem restrição de política local.")
-        mitre.append({"id": "T1562.001", "tactic": "Defense Evasion", "name": "Impair Defenses: Disable or Modify Tools/Policies"})
+        add_mitre("T1562.001", "Defense Evasion", "Impair Defenses: Disable or Modify Tools/Policies")
 
     if caps.intersection({"CopyFromScreen", "System.Drawing.Bitmap"}):
         reasons.append("Rotina de captura programática da área de trabalho (Screen Capture via System.Drawing.CopyFromScreen).")
-        mitre.append({"id": "T1113", "tactic": "Collection", "name": "Screen Capture"})
+        add_mitre("T1113", "Collection", "Screen Capture")
 
     if caps.intersection({"del /q", "rd /s"}):
         reasons.append("Remoção recursiva/silenciosa de arquivos e diretórios temporários (%TEMP%).")
-        mitre.append({"id": "T1070.004", "tactic": "Defense Evasion", "name": "Indicator Removal: File Deletion"})
+        add_mitre("T1070.004", "Defense Evasion", "Indicator Removal: File Deletion")
 
     if caps.intersection({"dxdiag", "sfc /scannow", "cleanmgr", "setx"}):
         reasons.append("Interação com utilitários de diagnóstico, manutenção ou variáveis de ambiente do sistema operacional.")
-        mitre.append({"id": "T1082", "tactic": "Discovery", "name": "System Information Discovery"})
+        add_mitre("T1082", "Discovery", "System Information Discovery")
 
     if iocs.get("urls") or iocs.get("ips"):
         score += 15
@@ -826,10 +1178,10 @@ def compute_threat_score_and_mitre(hashes, file_meta, iocs, rea_static, dynamic_
         if ips_list:
             net_details.append(f"IPs: {', '.join(ips_list[:15])}")
         reasons.append(
-            f"Indicadores de rede embutidos: {len(urls_list)} URLs e {len(ips_list)} endereços IP "
+            f"Indicadores de rede roteáveis embutidos: {len(urls_list)} URLs e {len(ips_list)} endereços IP públicos "
             f"({' | '.join(net_details)})."
         )
-        mitre.append({"id": "T1071", "tactic": "Command and Control", "name": "Application Layer Protocol"})
+        add_mitre("T1071", "Command and Control", "Application Layer Protocol")
 
     if iocs.get("registry_keys"):
         score += 20
@@ -838,7 +1190,7 @@ def compute_threat_score_and_mitre(hashes, file_meta, iocs, rea_static, dynamic_
             f"Chaves de Registro do Windows associadas a persistência ou configuração de sistema ({len(regs_list)}): "
             f"{', '.join(regs_list[:8])}."
         )
-        mitre.append({"id": "T1547.001", "tactic": "Persistence", "name": "Registry Run Keys / Startup Folder"})
+        add_mitre("T1547.001", "Persistence", "Registry Run Keys / Startup Folder")
 
     score = min(100, score)
     if score >= 70:
@@ -860,46 +1212,7 @@ def compute_threat_score_and_mitre(hashes, file_meta, iocs, rea_static, dynamic_
 
 
 def generate_yara_rule(full_telemetry):
-    fm = full_telemetry["file_meta"]
-    hs = full_telemetry["hashes"]
-    iocs = full_telemetry["iocs"]
-    sc = full_telemetry["scoring"]
-
-    safe_rule_name = re.sub(r"[^A-Za-z0-9_]", "_", os.path.splitext(fm["filename"])[0]).strip("_")
-    if not safe_rule_name or safe_rule_name[0].isdigit():
-        safe_rule_name = f"Artifact_{safe_rule_name}"
-    safe_rule_name = f"ANYRUN_REA_{safe_rule_name[:40]}"
-
-    strings_block = []
-    candidate_strs = [
-        s for s in (iocs.get("urls", []) + iocs.get("ips", []) + iocs.get("notable_strings", []))
-        if not s.strip().startswith("echo ==")
-    ][:8]
-    for idx, s in enumerate(candidate_strs, start=1):
-        escaped_s = s.replace("\\", "\\\\").replace('"', '\\"').replace("\r", "").replace("\n", "").replace("\t", " ")[:56]
-        if len(escaped_s) >= 4:
-            strings_block.append(f'        $s{idx} = "{escaped_s}" ascii wide nocase')
-
-    if not strings_block:
-        strings_block.append(f'        $s1 = "{fm["filename"]}" ascii wide nocase')
-
-    strs_joined = "\n".join(strings_block)
-    return (
-        f"rule {safe_rule_name} {{\n"
-        f"    meta:\n"
-        f'        author = "ANY.RUN + REA Forensic Sandbox v6.7.0"\n'
-        f'        description = "Auto-generated forensic signature for {fm["filename"]} ({fm["artifact_family"]})"\n'
-        f'        verdict = "{sc["verdict"]}"\n'
-        f"        threat_score = {sc['threat_score']}\n"
-        f'        sha256 = "{hs["sha256"]}"\n'
-        f'        md5 = "{hs["md5"]}"\n'
-        f'        date = "{full_telemetry.get("completed_at", "")[:10]}"\n'
-        f"    strings:\n"
-        f"{strs_joined}\n"
-        f"    condition:\n"
-        f"        filesize == {hs['size_bytes']} and (2 of ($s*) or all of ($s*))\n"
-        f"}}"
-    )
+    return build_enhanced_yara_rule(full_telemetry)
 
 
 def build_comprehensive_fallback_markdown(full_telemetry):
@@ -943,7 +1256,7 @@ def build_comprehensive_fallback_markdown(full_telemetry):
     return (
         f"# Relatório Técnico Forense — `{fm['filename']}`\n\n"
         f"## 1. Resumo Executivo e Veredito\n"
-        f"O artefato **`{fm['filename']}`** (família *{fm['artifact_family']}*, voltado para **{fm['target_os']}**) foi submetido ao pipeline completo de engenharia reversa estática (**REA Engine v6.7.0**) e detonação comportamental dinâmica em ambiente isolado.\n\n"
+        f"O artefato **`{fm['filename']}`** (família *{fm['artifact_family']}*, voltado para **{fm['target_os']}**) foi submetido ao pipeline completo de engenharia reversa estática e detonação comportamental dinâmica air-gapped da plataforma **HeavyScan Tartarus**.\n\n"
         f"- **Veredito Final**: **{sc['verdict']}** (Threat Score: **{sc['threat_score']}/100**)\n"
         f"- **Assinatura Mágica (`file`)**: `{fm['magic_description']}`\n"
         f"- **MIME Type**: `{fm['mime_type']}`\n"
@@ -954,11 +1267,11 @@ def build_comprehensive_fallback_markdown(full_telemetry):
         f"\n- **URLs Identificadas para Validação Manual ({len(urls_list)})**: {urls_inline}\n"
         f"- **Endereços IP Identificados para Validação Manual ({len(ips_list)})**: {ips_inline}\n"
         f"- **Chaves de Registro Identificadas ({len(regs_list)})**: {regs_inline}\n\n"
-        f"## 2. Análise Estática Profunda (REA Engine)\n"
+        f"## 2. Análise Estática Profunda (HeavyScan Tartarus)\n"
         f"- **Entropia de Shannon**: `{entropy_val} bits/byte` — {entropy_desc}\n"
         f"- **Suspeita de Packer / Criptografia**: `{'SIM (Alta Entropia)' if hs['packed_or_encrypted_suspect'] else 'NÃO (Estrutura aberta/padrão)'}`\n"
-        f"- **Workflow REA Acionado**: `{fm['rea_workflow']}`\n"
-        f"- **Ferramentas Executadas**: `{', '.join(t.get('tool', '') for t in rea_st.get('executed_tools', [])) or 'rea:static-inspector'}`\n\n"
+        f"- **Workflow Acionado**: `{fm['rea_workflow']}`\n"
+        f"- **Ferramentas Executadas**: `{', '.join(t.get('tool', '') for t in rea_st.get('executed_tools', [])) or 'tartarus:static-inspector'}`\n\n"
         f"### Capacidades de Sistema e Primitivas Identificadas\n"
         f"{caps_md}\n\n"
         f"### Strings e Comandos Notáveis Extraídos\n"
@@ -986,7 +1299,7 @@ def generate_ai_report(full_telemetry, ai_config):
     Calls the configured AI provider:
       - 'ollama' (Local LLM via http://127.0.0.1:11434/api/chat, e.g., qwen3-hermes:latest)
       - 'openai_compatible' (OpenAI, Anthropic proxy, Groq, DeepSeek, OpenRouter, Gemini OpenAI endpoint)
-    Produces a structured, comprehensive ANY.RUN + REA Forensic Intelligence Report in Portuguese.
+    Produces a structured, comprehensive HeavyScan Tartarus Forensic Intelligence Report in Portuguese.
     Note: Explicitly sets `"think": False` for Ollama and `num_predict: 3000` so Qwen3 models never waste tokens
     on hidden `<think>` blocks or truncate mid-sentence!
     """
@@ -995,21 +1308,58 @@ def generate_ai_report(full_telemetry, ai_config):
     base_url = ai_config.get("base_url", "http://127.0.0.1:11434").rstrip("/")
     api_key = ai_config.get("api_key", "")
 
+    ark = full_telemetry.get("tartarus_analysis") or {}
     summary_context = {
         "file": full_telemetry["file_meta"],
         "hashes": full_telemetry["hashes"],
+        "similarity_hashes": {
+            "ssdeep": (ark.get("similarity") or {}).get("ssdeep"),
+            "tlsh": (ark.get("similarity") or {}).get("tlsh"),
+            "imphash": (ark.get("similarity") or {}).get("imphash"),
+            "correlated_submissions": (ark.get("correlated_submissions") or [])[:5],
+        },
         "verdict": full_telemetry["scoring"]["verdict"],
         "threat_score": full_telemetry["scoring"]["threat_score"],
+        "attributed_malware_family": ark.get("family_attribution"),
         "reasons": full_telemetry["scoring"]["reasons"],
         "mitre_attack": full_telemetry["scoring"]["mitre_attack"],
+        "integrity_and_unpacking": {
+            "status": (ark.get("integrity") or {}).get("status"),
+            "flags": (ark.get("integrity") or {}).get("flags"),
+            "region_entropy": (ark.get("integrity") or {}).get("region_entropy"),
+            "issues": (ark.get("integrity") or {}).get("issues", [])[:10],
+            "packer_detected": (ark.get("unpacking") or {}).get("packer_detected"),
+            "unpacked_success": (ark.get("unpacking") or {}).get("unpacked_success"),
+            "carved_artifacts": (ark.get("unpacking") or {}).get("carved_artifacts", [])[:6],
+        },
+        "tartarus_deep_forensics": {
+            "capa_capabilities": ((ark.get("floss_capa") or {}).get("capa") or {}).get("capabilities", [])[:20],
+            "floss_decoded_strings": ((ark.get("floss_capa") or {}).get("floss") or {}).get("decoded_strings", [])[:20],
+            "floss_stack_strings": ((ark.get("floss_capa") or {}).get("floss") or {}).get("stack_strings", [])[:15],
+            "top_sifted_strings": (ark.get("sifted_strings") or [])[:20],
+            "resolved_api_hashes": (ark.get("api_hashes") or {}).get("resolved_apis", [])[:15],
+            "crypto_constants": ark.get("crypto_constants", []),
+            "extracted_c2_config": ark.get("c2_config"),
+            "anti_analysis_vectors": ark.get("anti_analysis_vectors", []),
+            "speakeasy_emulation": {
+                "executed": (ark.get("speakeasy_emulation") or {}).get("executed"),
+                "memory_anomalies": (ark.get("speakeasy_emulation") or {}).get("memory_anomalies", []),
+                "sample_api_calls": (ark.get("speakeasy_emulation") or {}).get("api_calls", [])[:20],
+            },
+            "office_macros": ark.get("office_macros"),
+            "autoit": ark.get("autoit"),
+            "dotnet": {k: v for k, v in (ark.get("dotnet") or {}).items() if k != "user_strings"} if ark.get("dotnet") else None,
+        },
+        "analyst_triage_feedback": full_telemetry.get("analyst_notes") or [],
         "iocs": {
             "urls": full_telemetry["iocs"]["urls"][:15],
+            "domains": full_telemetry["iocs"].get("domains", [])[:15],
             "ips": full_telemetry["iocs"]["ips"][:15],
             "registry_keys": full_telemetry["iocs"].get("registry_keys", [])[:15],
             "file_paths": full_telemetry["iocs"].get("file_paths", [])[:20],
             "suspicious_capabilities": full_telemetry["iocs"]["suspicious_capabilities"],
-            "notable_strings": full_telemetry["iocs"]["notable_strings"][:25],
-            "source_preview": full_telemetry["iocs"].get("source_preview", [])[:45],
+            "notable_strings": full_telemetry["iocs"]["notable_strings"][:20],
+            "source_preview": full_telemetry["iocs"].get("source_preview", [])[:40],
         },
         "rea_tools_executed": [t.get("tool") for t in full_telemetry["rea_static"].get("executed_tools", [])],
         "rea_evidence_ids": full_telemetry["rea_static"].get("evidence_records", []),
@@ -1018,23 +1368,27 @@ def generate_ai_report(full_telemetry, ai_config):
     }
 
     system_prompt = (
-        "Você é um Analista Sênior de Malware, DFIR e Engenharia Reversa operando a plataforma corporativa ANY.RUN + REA (Reverse Engineer Anything). "
+        "Você é um Analista Sênior de Malware, DFIR e Engenharia Reversa operando a plataforma corporativa HeavyScan Tartarus. "
+        "SIGA ESTRITAMENTE OS GUARDRAILS METODOLÓGICOS EVIDENCE-FIRST DO TARTARUS:\n"
+        "- PROIBIDO ESPECULAR: Toda afirmação técnica DEVE citar evidência concreta extraída das ferramentas (ex.: regra FLARE capa + endereço, string FLOSS decodificada, API emulada pelo Speakeasy, constante criptográfica + offset, seção W+X ou syscall strace).\n"
+        "- INTERPRETAÇÃO JUSTA (ZERO FALSO POSITIVO): Diferencie CAPACIDADE de INTENÇÃO. Primitivas padrão de runtime de compiladores (como IsDebuggerPresent ou VirtualProtect isolados em binários Rust/Go/CRT/administrativos) devem ser explicadas em seu contexto real sem inflar alarmismo.\n"
+        "- INDICADORES SÃO PISTAS CORROBORADAS: Se houver atribuição de família, config C2 extraída (XOR/RC4/Base64), macros VBA/XLM, AutoIt3 ou notas do analista (`analyst_triage_feedback`), destaque-os com precisão.\n\n"
         "Elabore um Relatório Técnico Forense COMPLETO, detalhado, sem abreviações e sem cortar frases, em Português (Markdown), estruturado nas seguintes seções:\n"
         "## 1. Resumo Executivo e Veredito Forense\n"
-        "(Explique claramente o que o arquivo faz de ponta a ponta, o porquê do Threat Score, a Justificativa Técnica do Veredito listando EXPLICITAMENTE todas as URLs, endereços IP e chaves de registro encontrados para validação manual posterior, e se o comportamento corresponde a automação legítima ou ameaça real.)\n"
-        "## 2. Análise Estática Profunda e Inspeção de Código/Estrutura (REA Engine)\n"
-        "(Analise formato, cabeçalhos, entropia de Shannon, todas as linhas/comandos relevantes do `source_preview` ou `notable_strings`, variáveis/caminhos de sistema e primitivas de API.)\n"
-        "## 3. Comportamento na Detonação Dinâmica\n"
-        "(Descreva passo a passo o que ocorreu durante a execução na sandbox, processos invocados, efeitos no sistema de arquivos/ambiente e atividade de rede.)\n"
-        "## 4. Mapeamento Tático MITRE ATT&CK e Indicadores (IOCs)\n"
-        "(Apresente uma tabela Markdown com ID, Tática, Técnica e Evidência observada no artefato.)\n"
-        "## 5. Recomendações de Engenharia de Detecção e Zero Trust\n"
-        "(Forneça orientações práticas para SOC/Blue Team, controle de execução no ThreatLocker Zero Trust por SHA-256 e endurecimento de ambiente.)\n"
+        "(Explique claramente o que o arquivo faz de ponta a ponta, atribuição de família se houver, o porquê do Threat Score, e liste EXPLICITAMENTE todas as URLs, domínios, endereços IP roteáveis e chaves de registro encontrados.)\n"
+        "## 2. Análise Estática Profunda, Desempacotamento e Inspeção Estrutural (HeavyScan Tartarus)\n"
+        "(Analise integridade, entropia multi-região/seções W+X, packers/overlays, capacidades FLARE capa, strings FLOSS/StringSifter, API hashes, constantes criptográficas, macros/.NET/AutoIt e linhas relevantes do `source_preview`.)\n"
+        "## 3. Comportamento na Detonação Dinâmica e Emulação Speakeasy\n"
+        "(Descreva passo a passo o que ocorreu na sandbox air-gapped X11/strace/FakeNet, chamadas de API emuladas no Speakeasy, vetores Anti-VM/Anti-Debug observados, efeitos em arquivos e rede.)\n"
+        "## 4. Mapeamento Tático MITRE ATT&CK, Similaridade (TLSH/ssdeep/BSim) e Indicadores (IOCs)\n"
+        "(Apresente uma tabela Markdown com ID, Tática, Técnica e Evidência exata observada no artefato, além de correlação de similaridade.)\n"
+        "## 5. Recomendações de Engenharia de Detecção (YARA/Sigma/STIX) e Zero Trust\n"
+        "(Forneça orientações práticas para SOC/Blue Team, regras YARA/Sigma, controle de execução Zero Trust por SHA-256 e endurecimento de ambiente.)\n"
         "IMPORTANTE: Não use emojis nos títulos. Finalize todas as seções completamente."
     )
 
     user_prompt = (
-        "Analise os seguintes dados forenses reais extraídos pela sandbox ANY.RUN + REA e redija o relatório técnico completo até o final da seção 5:\n"
+        "Analise os seguintes dados forenses reais extraídos pela sandbox HeavyScan Tartarus e redija o relatório técnico completo até o final da seção 5:\n"
         f"```json\n{json.dumps(summary_context, ensure_ascii=False, indent=2)}\n```"
     )
 
@@ -1390,6 +1744,9 @@ def generate_pdf_report(full_telemetry, pdf_path):
             v_text_hex = "#065f46"
             risk_label = "BAIXO RISCO / BENIGNO (CLEAN)"
 
+        from reportlab.lib.utils import ImageReader
+        badge_reader = ImageReader(_HEAVYSCAN_LOGO_BADGE) if os.path.isfile(_HEAVYSCAN_LOGO_BADGE) else None
+
         def draw_page_chrome(canvas, doc_obj):
             canvas.saveState()
             # Top dark navy header bar
@@ -1399,9 +1756,17 @@ def generate_pdf_report(full_telemetry, pdf_path):
             canvas.setFillColor(colors.HexColor("#0ea5e9"))
             canvas.rect(0, page_h - 40, page_w, 2, stroke=0, fill=1)
 
+            hdr_text_x = left_m
+            if badge_reader is not None:
+                try:
+                    canvas.drawImage(badge_reader, left_m, page_h - 32, width=42, height=25, preserveAspectRatio=True, mask="auto")
+                    hdr_text_x = left_m + 48
+                except Exception:
+                    pass
+
             canvas.setFillColor(colors.white)
-            canvas.setFont("Helvetica-Bold", 8.5)
-            canvas.drawString(left_m, page_h - 23, "ANY.RUN + REA SANDBOX  |  RELATÓRIO FORENSE DE DETONAÇÃO & ENGENHARIA REVERSA")
+            canvas.setFont("Helvetica-Bold", 7.6)
+            canvas.drawString(hdr_text_x, page_h - 23, "HEAVYSCAN TARTARUS  |  RELATÓRIO FORENSE DE DETONAÇÃO & ENGENHARIA REVERSA")
 
             # TLP Badge in header right
             canvas.setFillColor(colors.HexColor("#f59e0b"))
@@ -1415,10 +1780,18 @@ def generate_pdf_report(full_telemetry, pdf_path):
             canvas.setLineWidth(0.6)
             canvas.line(left_m, 30, page_w - right_m, 30)
 
+            ftr_text_x = left_m
+            if badge_reader is not None:
+                try:
+                    canvas.drawImage(badge_reader, left_m, 12, width=25, height=15, preserveAspectRatio=True, mask="auto")
+                    ftr_text_x = left_m + 30
+                except Exception:
+                    pass
+
             canvas.setFillColor(colors.HexColor("#475569"))
-            canvas.setFont("Helvetica", 7.5)
-            sha_short = hs.get("sha256", "")[:32]
-            canvas.drawString(left_m, 18, f"Submissão: {task_id}  |  SHA-256: {sha_short}...  |  Motor REA v6.7.0")
+            canvas.setFont("Helvetica", 7.2)
+            sha_short = hs.get("sha256", "")[:18]
+            canvas.drawString(ftr_text_x, 18, f"HeavyScan Tartarus DFIR  |  Submissão: {task_id}  |  SHA-256: {sha_short}...  |  Tartarus v2.1")
             canvas.setFont("Helvetica-Bold", 8)
             canvas.drawRightString(page_w - right_m, 18, f"Página {doc_obj.page}")
             canvas.restoreState()
@@ -1430,8 +1803,8 @@ def generate_pdf_report(full_telemetry, pdf_path):
             rightMargin=right_m,
             topMargin=top_m,
             bottomMargin=bottom_m,
-            title=f"Relatório Forense ANY.RUN + REA - {fm.get('filename', task_id)}",
-            author="ANY.RUN + REA Forensic Sandbox"
+            title=f"Relatório Forense HeavyScan Tartarus - {fm.get('filename', task_id)}",
+            author="HeavyScan Tartarus Malware & Reverse Engineering Sandbox"
         )
 
         base_styles = getSampleStyleSheet()
@@ -1582,16 +1955,40 @@ def generate_pdf_report(full_telemetry, pdf_path):
         story = []
 
         # =========================================================================
-        # TOP EXECUTIVE BANNER & VERDICT SCORECARD
+        # TOP EXECUTIVE BANNER (WITH OFFICIAL HEAVYSCAN LOGO) & VERDICT SCORECARD
         # =========================================================================
-        title_block_left = [
-            Paragraph(
-                f'<font size="13" color="#0f172a"><b>RELATÓRIO TÉCNICO FORENSE DE DETONAÇÃO</b></font><br/>'
-                f'<font size="8.5" color="#475569">Artefato Analisado: <b>{escape(fm.get("filename", "N/A"))}</b>  |  ID: {escape(task_id)}</font><br/>'
-                f'<font size="8" color="#64748b">Início: {escape(started_at)}  •  Conclusão: {escape(completed_at)}</font>',
-                body_st
-            )
-        ]
+        ark = full_telemetry.get("tartarus_analysis") or {}
+        fam_attributed = (ark.get("family_attribution") or {}).get("attributed_family")
+        fam_line_html = (
+            f'<br/><font size="8.2" color="#b91c1c"><b>Família Atribuída (Tartarus KB):</b> {escape(fam_attributed)}</font>'
+            if fam_attributed else ""
+        )
+
+        title_para = Paragraph(
+            f'<font size="12.5" color="#0f172a"><b>RELATÓRIO TÉCNICO FORENSE DE DETONAÇÃO</b></font><br/>'
+            f'<font size="8.3" color="#475569">Artefato Analisado: <b>{escape(fm.get("filename", "N/A"))}</b>  |  ID: {escape(task_id)}</font><br/>'
+            f'<font size="7.8" color="#64748b">Início: {escape(started_at)}  •  Conclusão: {escape(completed_at)}</font>'
+            f'{fam_line_html}',
+            body_st
+        )
+
+        if os.path.isfile(_HEAVYSCAN_LOGO_FULL):
+            try:
+                hs_logo_img = Image(_HEAVYSCAN_LOGO_FULL, width=68, height=51)
+                left_inner = Table([[hs_logo_img, title_para]], colWidths=[76, avail_w - 175 - 96])
+                left_inner.setStyle(TableStyle([
+                    ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+                    ("TOPPADDING", (0, 0), (-1, -1), 0),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+                ]))
+                title_block_left = [left_inner]
+            except Exception:
+                title_block_left = [title_para]
+        else:
+            title_block_left = [title_para]
+
         verdict_block_right = [
             Paragraph(
                 f'<font size="8" color="{v_text_hex}"><b>VEREDITO DE AMEAÇA</b></font><br/>'
@@ -1646,8 +2043,8 @@ def generate_pdf_report(full_telemetry, pdf_path):
             [
                 Paragraph("MIME Type", kv_label_st),
                 Paragraph(f"<font name='Courier'>{escape(fm.get('mime_type', 'N/A'))}</font>", kv_val_st),
-                Paragraph("Workflow REA Engine", kv_label_st),
-                Paragraph(f"<font name='Courier'>{escape(fm.get('rea_workflow', 'N/A'))}</font> (v{escape(rea_st.get('rea_version', '6.7.0'))})", kv_val_st),
+                Paragraph("Workflow Estático", kv_label_st),
+                Paragraph(f"<font name='Courier'>{escape(fm.get('rea_workflow', 'N/A'))}</font> (Tartarus v2.1)", kv_val_st),
             ],
             [
                 Paragraph("Entropia de Shannon", kv_label_st),
@@ -1679,6 +2076,24 @@ def generate_pdf_report(full_telemetry, pdf_path):
                 "",
                 "",
             ],
+            [
+                Paragraph("Fuzzy ssdeep / imphash", kv_label_st),
+                Paragraph(
+                    escape(
+                        f"ssdeep: {(ark.get('similarity') or {}).get('ssdeep') or 'N/A'}  |  "
+                        f"imphash: {(ark.get('similarity') or {}).get('imphash') or 'N/A'}"
+                    ),
+                    kv_mono_st
+                ),
+                "",
+                "",
+            ],
+            [
+                Paragraph("Hash LSH (TLSH)", kv_label_st),
+                Paragraph(escape((ark.get("similarity") or {}).get("tlsh") or "N/A"), kv_mono_st),
+                "",
+                "",
+            ],
         ]
 
         meta_tbl = Table(meta_rows, colWidths=[110, avail_w / 2 - 110, 105, avail_w / 2 - 105])
@@ -1687,6 +2102,8 @@ def generate_pdf_report(full_telemetry, pdf_path):
             ("SPAN", (1, 5), (3, 5)),
             ("SPAN", (1, 6), (3, 6)),
             ("SPAN", (1, 7), (3, 7)),
+            ("SPAN", (1, 8), (3, 8)),
+            ("SPAN", (1, 9), (3, 9)),
             ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f1f5f9")),
             ("BACKGROUND", (2, 0), (2, 3), colors.HexColor("#f1f5f9")),
             ("BACKGROUND", (1, 7), (3, 7), colors.HexColor("#f8fafc")),
@@ -1699,6 +2116,50 @@ def generate_pdf_report(full_telemetry, pdf_path):
         ]))
         story.append(meta_tbl)
         story.append(Spacer(1, 6))
+
+        # Optional Tartarus Deep Summary Table (Sections W+X, capa, FLOSS, C2 Config, Speakeasy, Similarity)
+        if ark:
+            ark_highlights = []
+            unp = ark.get("unpacking") or {}
+            if unp.get("packer_detected"):
+                ark_highlights.append(["Packer / Auto-Unpacking", f"{unp['packer_detected']} (Desempacotado: {'SIM' if unp.get('unpacked_success') else 'NÃO'})"])
+            secs = (ark.get("integrity") or {}).get("sections") or []
+            if secs:
+                sec_summary = ", ".join(f"{s['name']} [{s['permissions']} | H={s['entropy']}]" for s in secs[:6])
+                ark_highlights.append(["Mapa de Seções & W+X", sec_summary])
+            capa_list = ((ark.get("floss_capa") or {}).get("capa") or {}).get("capabilities") or []
+            if capa_list:
+                ark_highlights.append(["FLARE capa Capabilities", "; ".join(f"{c['name']} ({c['namespace']})" for c in capa_list[:8])])
+            floss_d = ((ark.get("floss_capa") or {}).get("floss") or {}).get("decoded_strings") or []
+            if floss_d:
+                ark_highlights.append(["FLARE FLOSS Decoded", "; ".join(floss_d[:6])])
+            ah_list = (ark.get("api_hashes") or {}).get("resolved_apis") or []
+            if ah_list:
+                ark_highlights.append(["API Hashes Resolvidos", ", ".join(f"{a['api']} ({a['hash_hex']})" for a in ah_list[:8])])
+            cr_list = ark.get("crypto_constants") or []
+            if cr_list:
+                ark_highlights.append(["Constantes Criptográficas", ", ".join(f"{c['algorithm']} @ {c['offset_hex']}" for c in cr_list[:6])])
+            corr_list = ark.get("correlated_submissions") or []
+            if corr_list:
+                ark_highlights.append(["Variantes Similares (BSim/TLSH)", "; ".join(f"{c['matched_filename']} ({c['similarity_pct']}%)" for c in corr_list[:4])])
+
+            if ark_highlights:
+                ark_rows = [[Paragraph("Módulo Forense Tartarus", tbl_hdr_st), Paragraph("Evidências Estruturais, Emulação & Inteligência Extraída", tbl_hdr_st)]]
+                for k_lbl, v_txt in ark_highlights:
+                    ark_rows.append([Paragraph(f"<b>{escape(k_lbl)}</b>", tbl_cell_st), Paragraph(escape(strip_unsupported_pdf_chars(v_txt)), tbl_mono_st)])
+                ark_tbl = Table(ark_rows, colWidths=[145, avail_w - 145], repeatRows=1)
+                ark_tbl.setStyle(TableStyle([
+                    ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0369a1")),
+                    ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f0f9ff")]),
+                    ("GRID", (0, 0), (-1, -1), 0.5, colors.HexColor("#bae6fd")),
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 6),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ]))
+                story.append(ark_tbl)
+                story.append(Spacer(1, 6))
 
         # =========================================================================
         # SECTION 2: INDICADORES COMPORTAMENTAIS, CAPACIDADES & MATRIZ MITRE ATT&CK
@@ -1964,7 +2425,7 @@ def generate_pdf_report(full_telemetry, pdf_path):
             story.append(Spacer(1, 6))
 
         # =========================================================================
-        # SECTION 7: PARECER ANALÍTICO DE INTELIGÊNCIA ARTIFICIAL (REA + LLM)
+        # SECTION 7: PARECER ANALÍTICO DE INTELIGÊNCIA ARTIFICIAL (TARTARUS + LLM)
         # =========================================================================
         ai_rep = full_telemetry.get("ai_report", {})
         ai_provider = ai_rep.get("provider", "ollama")
@@ -1997,17 +2458,12 @@ def generate_pdf_report(full_telemetry, pdf_path):
         ))
         story.append(Spacer(1, 4))
 
-        story.append(Paragraph("8.2 Regra YARA Gerada Automaticamente para Caça a Ameaças (Threat Hunting)", sub_h2))
+        story.append(Paragraph("8.2 Regra YARA Resiliente e Regra Sigma SIEM/EDR (Threat Hunting)", sub_h2))
         yara_text = generate_yara_rule(full_telemetry)
-        yara_box = Table([[Preformatted(strip_unsupported_pdf_chars(yara_text), code_st)]], colWidths=[avail_w])
-        yara_box.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#0f172a")),
-            ("BOX", (0, 0), (-1, -1), 0.75, colors.HexColor("#0ea5e9")),
-            ("LEFTPADDING", (0, 0), (-1, -1), 8),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 8),
-            ("TOPPADDING", (0, 0), (-1, -1), 6),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-        ]))
+        sigma_text = build_sigma_rule_yaml(full_telemetry)
+        combined_rules = f"// === YARA RULE ===\n{yara_text}\n\n# === SIGMA SIEM/EDR RULE ===\n{sigma_text}"
+        rules_lines = strip_unsupported_pdf_chars(combined_rules).splitlines()
+        yara_box = make_splittable_code_box(rules_lines, code_st, avail_w, bg_hex="#0f172a", border_hex="#0ea5e9", chunk_size=26)
         story.append(yara_box)
 
         doc.build(story, onFirstPage=draw_page_chrome, onLaterPages=draw_page_chrome)
@@ -2018,61 +2474,326 @@ def generate_pdf_report(full_telemetry, pdf_path):
         return False
 
 
-def run_complete_submission(task_id, file_path, filename, work_dir, ai_config, status_callback=None):
+def run_complete_submission(
+    task_id,
+    file_path,
+    filename,
+    work_dir,
+    ai_config,
+    status_callback=None,
+    force_reanalyze=False,
+    archive_password="",
+    url_target="",
+):
     """
-    End-to-end orchestrator for a single submitted file:
-      Step 1: Cryptographic hashes (MD5, SHA-1, SHA-256) & Shannon entropy
-      Step 2: OS & Artifact type identification
-      Step 3: IOC, API capability, Source & Hex header extraction
-      Step 4: REA Static Deep Reconstruction
-      Step 5: Live Visual Detonation & Video Session Recording (.mp4 + PNG keyframe + strace + REA capture-process)
-      Step 6: Threat Scoring & MITRE ATT&CK mapping
-      Step 7: AI Forensic Report generation (Local Ollama or External API) + Enterprise PDF Report export
+    End-to-end orchestrator for a single submitted file, archive, email (.eml/.msg), or URL:
+      Step 0: Optional Live URL Reconnaissance OR Password-Protected Archive Extraction (.zip/.7z/.rar) OR Phishing Email (.eml/.msg) Parsing
+      Step 1: Cryptographic hashes (MD5, SHA-1, SHA-256), Shannon entropy & SHA-256 Static Cache check
+      Step 2: External Sandbox JSON detection OR Pre-parse Structural Integrity, Section W+X & Auto-Unpacking Cascade
+      Step 3: IOC (routable IPv4 / clean domain), API capability, Source & Hex header extraction
+      Step 4: Static Multi-Architecture Reconstruction
+      Step 5: Tartarus Deep Forensics (FLOSS, capa, StringSifter, API Hashes, Crypto, Speakeasy, Anti-VM, Macros, AutoIt, .NET, C2 Config, Call Graph, ssdeep/TLSH/BSim)
+      Step 6: Air-Gapped Ephemeral Container Detonation + FakeNet-NG PCAP + Dropped Files + Process Tree + Live Interactive Xvfb Video
+      Step 7: Hash-Only External Threat Intel (MalwareBazaar/ThreatFox/URLhaus/VT) + Threat Scoring & MITRE ATT&CK
+      Step 8: Evidence-First AI Report + HeavyScan PDF + STIX 2.1 / Sigma / Navigator / YARA + Optional ThreatLocker-ZT & Telegram/Webhook Alert
     """
     started_at = now_iso()
+    duration_cfg = int(ai_config.get("duration_sec", 11) or 11)
 
     def update(stage, pct):
         if status_callback:
             status_callback(task_id, stage, pct)
 
+    intake_meta: Dict[str, Any] = {
+        "archive_unpacked": None,
+        "email_forensics": None,
+        "url_detonation": None,
+    }
+
+    # Step 0a: Live URL Detonation mode
+    if url_target:
+        update(f"Inspecionando URL, cadeia de redirecionamento, certificado TLS e DOM ({url_target[:45]})...", 6)
+        file_path, filename, url_rep = detonate_and_inspect_url(url_target, work_dir)
+        intake_meta["url_detonation"] = url_rep
+
+    # Step 0b: Password-Protected Archive Extraction (.zip / .7z / .rar)
+    archive_res = try_unpack_archive(file_path, filename, work_dir, user_password=archive_password)
+    if archive_res:
+        intake_meta["archive_unpacked"] = archive_res
+        if archive_res.get("unpacked_success") and archive_res.get("selected_target_path"):
+            file_path = archive_res["selected_target_path"]
+            filename = archive_res["selected_target_filename"]
+
+    # Step 0c: Phishing Email Forensics (.eml / .msg)
+    email_res = analyze_phishing_email(file_path, filename, work_dir)
+    if email_res:
+        intake_meta["email_forensics"] = email_res
+        sel_att = email_res.get("selected_attachment")
+        if sel_att and os.path.isfile(sel_att.get("full_path", "")):
+            file_path = sel_att["full_path"]
+            filename = sel_att["filename"]
+
     update("Calculando hashes criptográficos (MD5/SHA1/SHA256) e entropia...", 10)
     hashes = compute_hashes_and_entropy(file_path)
 
-    update("Identificando arquitetura, cabeçalhos mágicos e SO alvo...", 20)
-    file_meta = detect_file_type_and_os(file_path, filename)
+    # Check if the uploaded file is an external Sandbox Report JSON (CAPE / Cuckoo / Cloud Sandbox / Hybrid Analysis / Joe)
+    ext_sandbox_norm = None
+    if filename.lower().endswith(".json") and hashes["size_bytes"] <= 30 * 1024 * 1024:
+        try:
+            with open(file_path, "r", encoding="utf-8", errors="ignore") as jf:
+                cand_json = json.load(jf)
+            if detect_external_sandbox_json(cand_json):
+                ext_sandbox_norm = normalize_external_sandbox_json(cand_json)
+        except Exception:
+            pass
 
-    update("Extraindo strings, código-fonte, cabeçalhos hex, APIs e IOCs...", 32)
-    iocs = extract_ioc_strings(file_path)
+    if ext_sandbox_norm:
+        update(f"Importando e normalizando relatório externo ({ext_sandbox_norm['source_sandbox'].upper()})...", 35)
+        smp = ext_sandbox_norm.get("sample") or {}
+        file_meta = {
+            "filename": smp.get("filename") or filename,
+            "extension": os.path.splitext(smp.get("filename") or filename)[1].lower(),
+            "magic_description": f"Imported External Sandbox Telemetry ({ext_sandbox_norm['source_sandbox'].upper()})",
+            "mime_type": "application/json",
+            "target_os": "Windows / Cross-Sandbox Telemetry",
+            "artifact_family": f"Imported {ext_sandbox_norm['source_sandbox'].upper()} Report",
+            "rea_workflow": "external-sandbox-correlation",
+        }
+        if smp.get("sha256"):
+            hashes["sha256"] = smp["sha256"]
+        if smp.get("md5"):
+            hashes["md5"] = smp["md5"]
+        if smp.get("sha1"):
+            hashes["sha1"] = smp["sha1"]
 
-    update(f"Executando motor REA ({file_meta['rea_workflow']}) e descompilação estática...", 48)
-    rea_static = run_rea_static_pipeline(file_path, file_meta, work_dir)
+        iocs = {
+            "urls": ext_sandbox_norm.get("urls", []),
+            "domains": ext_sandbox_norm.get("domains", []),
+            "ips": ext_sandbox_norm.get("ips", []),
+            "registry_keys": ext_sandbox_norm.get("registry_keys", []),
+            "file_paths": [],
+            "suspicious_capabilities": [],
+            "capability_details": [],
+            "notable_strings": ext_sandbox_norm.get("signatures", [])[:40],
+            "source_preview": [f"{i:03d} | {p}" for i, p in enumerate(ext_sandbox_norm.get("processes", [])[:50], 1)],
+            "hexdump_preview": "",
+        }
+        rea_static = {"engine_version": "2.1.0", "executed_tools": [{"tool": f"tartarus:sandbox_import_{ext_sandbox_norm['source_sandbox']}", "exit_code": 0}], "evidence_records": []}
+        tartarus_res = {
+            "imported_sandbox": ext_sandbox_norm,
+            "family_attribution": {"attributed_family": ext_sandbox_norm.get("malware_family"), "confidence": 0.9 if ext_sandbox_norm.get("malware_family") else 0.0, "candidates": []},
+            "similarity": {"ssdeep": None, "tlsh": None, "imphash": None, "bsim_feature_tokens": []},
+            "correlated_submissions": correlate_with_submission_db(task_id, hashes["sha256"], {}),
+        }
+        dynamic_res = {
+            "isolated_container": False,
+            "video_recorded": False,
+            "video_filename": None,
+            "video_size_bytes": 0,
+            "screenshot_filename": None,
+            "has_pcap": False,
+            "fakenet": {"dns_queries": [], "http_requests": [], "tcp_connections": []},
+            "dropped_files": [],
+            "process_tree": [],
+            "timeline_events": [],
+            "rea_process_capture": None,
+            "syscalls_observed": ext_sandbox_norm.get("processes", [])[:40],
+            "console_output": "\n".join(ext_sandbox_norm.get("signatures", [])),
+        }
+        scoring = {
+            "threat_score": ext_sandbox_norm["threat_score"],
+            "verdict": ext_sandbox_norm["verdict"],
+            "reasons": ext_sandbox_norm.get("signatures", [])[:12] or ["Relatório externo de sandbox importado e normalizado."],
+            "mitre_attack": ext_sandbox_norm.get("mitre_attack", []),
+        }
+    else:
+        cached_static = None if force_reanalyze else load_static_cache(hashes["sha256"])
 
-    update("Detonando artefato em sandbox visual e gravando vídeo MP4 da sessão...", 68)
-    dynamic_res = run_dynamic_detonation_with_video(file_path, file_meta, iocs, rea_static, work_dir, hashes=hashes, duration_sec=11)
+        if cached_static:
+            update("Cache estático SHA-256 encontrado (<10ms)! Carregando telemetria Tartarus...", 48)
+            file_meta = cached_static["file_meta"]
+            file_meta["filename"] = filename
+            iocs = cached_static["iocs"]
+            rea_static = cached_static["rea_static"]
+            tartarus_res = cached_static.get("tartarus_analysis") or {}
+            tartarus_res["cache_hit"] = True
+        else:
+            update("Validando integridade estrutural, entropia por seção (W+X) e desempacotamento...", 16)
+            integrity_res = analyze_integrity_and_sections(file_path)
+            unpack_res = auto_unpack_cascade(file_path, integrity_res, work_dir)
+            analysis_target = unpack_res.get("analysis_target_path") or file_path
 
-    update("Calculando Threat Score e mapeando táticas MITRE ATT&CK...", 82)
-    scoring = compute_threat_score_and_mitre(hashes, file_meta, iocs, rea_static, dynamic_res)
+            update("Identificando arquitetura, cabeçalhos mágicos e SO alvo...", 24)
+            file_meta = detect_file_type_and_os(analysis_target, filename)
+            if email_res and not email_res.get("selected_attachment"):
+                file_meta["target_os"] = "Email / Phishing Carrier (RFC822 / OLE)"
+                file_meta["artifact_family"] = "Phishing Email (.EML / .MSG)"
+            elif intake_meta.get("url_detonation") and filename.endswith(".html"):
+                file_meta["target_os"] = "Web Browser / HTTP(S) Endpoint"
+                file_meta["artifact_family"] = "Live URL Detonation Capture"
+
+            update("Extraindo strings (ASCII/UTF-16), código-fonte, cabeçalhos hex e IOCs roteáveis...", 34)
+            iocs = extract_ioc_strings(analysis_target)
+
+            update(f"Executando inspeção estática multi-arquitetura ({file_meta['rea_workflow']})...", 46)
+            rea_static = run_rea_static_pipeline(analysis_target, file_meta, work_dir)
+
+            update("Executando motor Tartarus (FLOSS, capa, Speakeasy, API Hash, C2 Config, Call Graph, TLSH)...", 58)
+            tartarus_res = run_tartarus_deep_pipeline(
+                file_path=file_path,
+                analysis_path=analysis_target,
+                filename=filename,
+                file_meta=file_meta,
+                hashes=hashes,
+                iocs=iocs,
+                integrity_res=integrity_res,
+                unpack_res=unpack_res,
+            )
+            tartarus_res["cache_hit"] = False
+            save_static_cache(hashes["sha256"], {
+                "file_meta": file_meta,
+                "iocs": iocs,
+                "rea_static": rea_static,
+                "tartarus_analysis": tartarus_res,
+            })
+
+        # Merge Phishing Email / URL Detonation IOCs into primary IOCs
+        if email_res:
+            merged_u = sorted(set((iocs.get("urls") or []) + (email_res.get("phishing_urls") or [])))[:60]
+            iocs["urls"] = merged_u
+            merged_ip = [ip for ip in sorted(set((iocs.get("ips") or []) + (email_res.get("received_hops_ips") or []))) if is_routable_public_ipv4(ip)][:50]
+            iocs["ips"] = merged_ip
+        if intake_meta.get("url_detonation"):
+            ud = intake_meta["url_detonation"]
+            if ud.get("submitted_url") and ud["submitted_url"] not in iocs["urls"]:
+                iocs["urls"] = ([ud["submitted_url"]] + iocs["urls"])[:60]
+            for rip in (ud.get("resolved_ips") or []):
+                if is_routable_public_ipv4(rip) and rip not in iocs["ips"]:
+                    iocs["ips"].append(rip)
+
+        tartarus_res["correlated_submissions"] = correlate_with_submission_db(
+            task_id, hashes["sha256"], tartarus_res.get("similarity") or {}
+        )
+
+        update("Detonando em Container Efêmero (--network none) + FakeNet PCAP + Sessão Interativa X11...", 72)
+        dynamic_res = run_dynamic_detonation_with_video(
+            file_path, file_meta, iocs, rea_static, work_dir, hashes=hashes, duration_sec=duration_cfg, task_id=task_id
+        )
+
+        update("Consultando Threat Intel Hash-Only e calculando Threat Score + MITRE ATT&CK...", 85)
+        scoring = compute_threat_score_and_mitre(hashes, file_meta, iocs, rea_static, dynamic_res, tartarus_res=tartarus_res)
+
+        # Enrich scoring with Email Spoofing, Password-Encrypted Archive, URL Phishing DOM, FakeNet C2, and Dropped Files
+        if archive_res and archive_res.get("encrypted") and archive_res.get("unpacked_success"):
+            scoring["threat_score"] = min(100, scoring["threat_score"] + 15)
+            scoring["reasons"].append(
+                f"Pacote compactado com criptografia/senha ('{archive_res.get('password_used')}') desbloqueado automaticamente — tática comum de evasão de gateway de e-mail (T1027)."
+            )
+        if email_res and email_res.get("spoofing_alerts"):
+            scoring["threat_score"] = min(100, scoring["threat_score"] + 30)
+            for sa in email_res["spoofing_alerts"][:4]:
+                scoring["reasons"].append(f"[Phishing Email Forensics] {sa}")
+            scoring["mitre_attack"].append({"id": "T1566", "tactic": "Initial Access", "name": "Phishing", "source": "intake:email"})
+        if intake_meta.get("url_detonation"):
+            dom_ind = (intake_meta["url_detonation"].get("dom_indicators") or {})
+            if dom_ind.get("has_password_input") and dom_ind.get("credential_keywords"):
+                scoring["threat_score"] = min(100, scoring["threat_score"] + 35)
+                scoring["reasons"].append(
+                    f"[Live URL Detonation] Página contém formulário de captura de senha combinado com marcas sensíveis ({', '.join(dom_ind['credential_keywords'][:5])})."
+                )
+                scoring["mitre_attack"].append({"id": "T1566.002", "tactic": "Initial Access", "name": "Phishing: Spearphishing Link", "source": "intake:url"})
+        fn_http = ((dynamic_res.get("fakenet") or {}).get("http_requests") or [])
+        if fn_http:
+            scoring["threat_score"] = min(100, scoring["threat_score"] + 20)
+            scoring["reasons"].append(
+                f"[FakeNet-NG PCAP] Capturadas {len(fn_http)} requisições HTTP ativas de C2 durante a detonação ({fn_http[0].get('method')} {fn_http[0].get('host')}{fn_http[0].get('uri')})."
+            )
+        if dynamic_res.get("dropped_files"):
+            scoring["threat_score"] = min(100, scoring["threat_score"] + 15)
+            scoring["reasons"].append(
+                f"[Runtime Dropper] O artefato gravou {len(dynamic_res['dropped_files'])} arquivo(s) filho(s) no disco durante a detonação."
+            )
+
+    # Hash-Only External Threat Intelligence (MalwareBazaar / ThreatFox / URLhaus / VirusTotal)
+    ext_ti = query_hash_only_threat_intel(
+        sha256=hashes["sha256"],
+        urls=iocs.get("urls"),
+        vt_api_key=ai_config.get("vt_api_key", ""),
+        enabled=bool(ai_config.get("enable_external_ti", True)),
+    )
+    if ext_ti.get("known_malicious_external"):
+        scoring["threat_score"] = max(85, min(100, scoring["threat_score"] + 35))
+        scoring["reasons"].append("Hash SHA-256 ou URL confirmada como ameaça conhecida em bases externas de Threat Intelligence (MalwareBazaar / ThreatFox / URLhaus / VT).")
+
+    if scoring["threat_score"] >= 70:
+        scoring["verdict"] = "MALICIOUS"
+    elif scoring["threat_score"] >= 40:
+        scoring["verdict"] = "SUSPICIOUS"
+    else:
+        scoring["verdict"] = "CLEAN / BENIGN"
+
+    index_submission_similarity(
+        task_id=task_id,
+        filename=filename,
+        sha256=hashes["sha256"],
+        fingerprints=tartarus_res.get("similarity") or {},
+        verdict=scoring["verdict"],
+        malware_family=(tartarus_res.get("family_attribution") or {}).get("attributed_family"),
+    )
 
     full_telemetry = sanitize_obj({
         "task_id": task_id,
         "started_at": started_at,
         "completed_at": now_iso(),
+        "intake": intake_meta,
         "hashes": hashes,
         "file_meta": file_meta,
         "iocs": iocs,
         "rea_static": rea_static,
+        "tartarus_analysis": tartarus_res,
+        "external_threat_intel": ext_ti,
         "dynamic": dynamic_res,
         "scoring": scoring,
+        "analyst_notes": [],
+        "function_triage": {},
     })
 
-    update(f"Gerando Relatório Forense via IA ({ai_config.get('provider')}: {ai_config.get('model')})...", 90)
+    update(f"Gerando Relatório Forense Evidence-First via IA ({ai_config.get('provider')}: {ai_config.get('model')})...", 92)
     ai_report = sanitize_obj(generate_ai_report(full_telemetry, ai_config))
     full_telemetry["ai_report"] = ai_report
     full_telemetry["completed_at"] = now_iso()
 
+    try:
+        with open(os.path.join(work_dir, "detection_rule.yar"), "w", encoding="utf-8") as yf:
+            yf.write(build_enhanced_yara_rule(full_telemetry))
+        with open(os.path.join(work_dir, "sigma_rule.yml"), "w", encoding="utf-8") as sf:
+            sf.write(build_sigma_rule_yaml(full_telemetry))
+        with open(os.path.join(work_dir, "stix21_bundle.json"), "w", encoding="utf-8") as stf:
+            json.dump(build_stix21_bundle(full_telemetry), stf, ensure_ascii=False, indent=2)
+        with open(os.path.join(work_dir, "mitre_navigator_layer.json"), "w", encoding="utf-8") as mnf:
+            json.dump(build_mitre_navigator_layer(full_telemetry), mnf, ensure_ascii=False, indent=2)
+        with open(os.path.join(work_dir, "unified_sandbox_report.json"), "w", encoding="utf-8") as usf:
+            json.dump(export_unified_sandbox_schema(full_telemetry), usf, ensure_ascii=False, indent=2)
+    except Exception as exp_err:
+        print(f"[!] Threat intel export notice: {exp_err}", file=sys.stderr)
+
     pdf_path = os.path.join(work_dir, "forensic_report.pdf")
     has_pdf = generate_pdf_report(full_telemetry, pdf_path)
     full_telemetry["pdf_report"] = "forensic_report.pdf" if has_pdf else None
+
+    # Optional automatic ThreatLocker-ZT enforcement & Telegram / Webhook SOC notifications
+    if ai_config.get("auto_block_threatlocker") and scoring["threat_score"] >= 70:
+        full_telemetry["threatlocker_enforcement"] = enforce_threatlocker_zt_policy(
+            full_telemetry, status_action="blocked", tl_base_url=ai_config.get("threatlocker_url", "http://127.0.0.1:9443")
+        )
+    if ai_config.get("telegram_bot_token") or ai_config.get("webhook_url"):
+        full_telemetry["soc_notifications"] = send_soc_notifications(
+            full_telemetry,
+            pdf_path=pdf_path if has_pdf else None,
+            telegram_bot_token=ai_config.get("telegram_bot_token", ""),
+            telegram_chat_id=ai_config.get("telegram_chat_id", ""),
+            webhook_url=ai_config.get("webhook_url", ""),
+        )
 
     report_json_path = os.path.join(work_dir, "report.json")
     with open(report_json_path, "w") as rf:

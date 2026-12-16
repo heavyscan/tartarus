@@ -1,13 +1,18 @@
 {
-  "task_id": "task-20261115-022104-dbc67c",
-  "started_at": "2026-11-15T02:21:04-03:00",
-  "completed_at": "2026-11-15T02:22:11-03:00",
+  "task_id": "task-20261216-091644-821f52",
+  "started_at": "2026-12-16T09:16:45-03:00",
+  "completed_at": "2026-12-16T09:18:14-03:00",
+  "intake": {
+    "archive_unpacked": null,
+    "email_forensics": null,
+    "url_detonation": null
+  },
   "hashes": {
-    "size_bytes": 428,
-    "md5": "deff08ce5ec4f86c5b5d6a17c65477a6",
-    "sha1": "09561f072593cc14a068e965122621f4738c5028",
-    "sha256": "f997c64334bd692cf5097fa34609d64b3186bcac325856b8d2cdd1d46211047b",
-    "entropy": 5.0329,
+    "size_bytes": 506,
+    "md5": "06a4d46b8149d18c340c4d6f1d4698c4",
+    "sha1": "80919a08924ff98379085f3434d827b6b0b4f759",
+    "sha256": "292d533ca563c01ad1487111424f7ee3cdd91e0edea83b7b99a2b0a9d2da6e0e",
+    "entropy": 5.0795,
     "packed_or_encrypted_suspect": false
   },
   "file_meta": {
@@ -23,8 +28,12 @@
     "urls": [
       "https://c2-telemetry.evil-simulation.example/gate.php"
     ],
+    "domains": [
+      "c2-telemetry.evil-simulation.example",
+      "gate.php"
+    ],
     "ips": [
-      "10.240.0.10"
+      "198.51.100.10"
     ],
     "registry_keys": [],
     "file_paths": [
@@ -36,27 +45,35 @@
       "echo \"[*] Dropper Installer v2.4 initializing...\"",
       "echo \"[*] Target C2: https://c2-telemetry.evil-simulation.example/gate.php\"",
       "echo \"[*] Checking privilege level: uid=1000(sandbox-operator) gid=1000(sandbox-operator)\"",
-      "echo \"[*] Enumerating network interfaces: eth0 UP 10.240.0.10/24\"",
+      "echo \"[*] Enumerating network interfaces: eth0 UP 198.51.100.10/24\"",
       "echo \"[*] Attempting simulated persistence check in ~/.config/autostart...\"",
       "echo \"[+] Installer execution finished.\"",
       "#!/usr/bin/env bash",
+      "# Simulated Installer Dropper Sample for tartarus-node01 Tartarus Sandbox Testing",
       "sleep 1"
     ],
     "source_preview": [
       "001 | #!/usr/bin/env bash",
-      "002 | echo \"[*] Dropper Installer v2.4 initializing...\"",
-      "003 | echo \"[*] Target C2: https://c2-telemetry.evil-simulation.example/gate.php\"",
-      "004 | echo \"[*] Checking privilege level: uid=1000(sandbox-operator) gid=1000(sandbox-operator)\"",
-      "005 | echo \"[*] Enumerating network interfaces: eth0 UP 10.240.0.10/24\"",
-      "006 | sleep 1",
-      "007 | echo \"[*] Attempting simulated persistence check in ~/.config/autostart...\"",
-      "008 | echo \"[+] Installer execution finished.\""
+      "002 | # Simulated Installer Dropper Sample for tartarus-node01 Tartarus Sandbox Testing",
+      "003 | echo \"[*] Dropper Installer v2.4 initializing...\"",
+      "004 | echo \"[*] Target C2: https://c2-telemetry.evil-simulation.example/gate.php\"",
+      "005 | echo \"[*] Checking privilege level: uid=1000(sandbox-operator) gid=1000(sandbox-operator)\"",
+      "006 | echo \"[*] Enumerating network interfaces: eth0 UP 198.51.100.10/24\"",
+      "007 | sleep 1",
+      "008 | echo \"[*] Attempting simulated persistence check in ~/.config/autostart...\"",
+      "009 | echo \"[+] Installer execution finished.\""
     ],
-    "hexdump_preview": "00000000  23 21 2f 75 73 72 2f 62 69 6e 2f 65 6e 76 20 62   |#!/usr/bin/env b|\n00000010  61 73 68 0a 65 63 68 6f 20 22 5b 2a 5d 20 44 72   |ash.echo \"[*] Dr|\n00000020  6f 70 70 65 72 20 49 6e 73 74 61 6c 6c 65 72 20   |opper Installer |\n00000030  76 32 2e 34 20 69 6e 69 74 69 61 6c 69 7a 69 6e   |v2.4 initializin|\n00000040  67 2e 2e 2e 22 0a 65 63 68 6f 20 22 5b 2a 5d 20   |g...\".echo \"[*] |\n00000050  54 61 72 67 65 74 20 43 32 3a 20 68 74 74 70 73   |Target C2: https|\n00000060  3a 2f 2f 63 32 2d 74 65 6c 65 6d 65 74 72 79 2e   |://c2-telemetry.|\n00000070  65 76 69 6c 2d 73 69 6d 75 6c 61 74 69 6f 6e 2e   |evil-simulation.|\n00000080  65 78 61 6d 70 6c 65 2f 67 61 74 65 2e 70 68 70   |example/gate.php|\n00000090  22 0a 65 63 68 6f 20 22 5b 2a 5d 20 43 68 65 63   |\".echo \"[*] Chec|\n000000a0  6b 69 6e 67 20 70 72 69 76 69 6c 65 67 65 20 6c   |king privilege l|\n000000b0  65 76 65 6c 3a 20 75 69 64 3d 31 30 30 30 28 73   |evel: uid=1000(s|\n000000c0  61 6e 64 62 6f 78 2d 6f 70 65 72 61 74 6f 72 29   |andbox-operator)|\n000000d0  20 67 69 64 3d 31 30 30 30 28 73 61 6e 64 62 6f   | gid=1000(sandbo|\n000000e0  78 2d 6f 70 65 72 61 74 6f 72 29 22 0a 65 63 68   |x-operator)\".ech|\n000000f0  6f 20 22 5b 2a 5d 20 45 6e 75 6d 65 72 61 74 69   |o \"[*] Enumerati|"
+    "hexdump_preview": "00000000  23 21 2f 75 73 72 2f 62 69 6e 2f 65 6e 76 20 62   |#!/usr/bin/env b|\n00000010  61 73 68 0a 23 20 53 69 6d 75 6c 61 74 65 64 20   |ash.# Simulated |\n00000020  49 6e 73 74 61 6c 6c 65 72 20 44 72 6f 70 70 65   |Installer Droppe|\n00000030  72 20 53 61 6d 70 6c 65 20 66 6f 72 20 48 65 61   |r Sample for Hea|\n00000040  76 79 53 63 61 6e 20 54 61 72 74 61 72 75 73 20   |vyScan Tartarus |\n00000050  53 61 6e 64 62 6f 78 20 54 65 73 74 69 6e 67 0a   |Sandbox Testing.|\n00000060  65 63 68 6f 20 22 5b 2a 5d 20 44 72 6f 70 70 65   |echo \"[*] Droppe|\n00000070  72 20 49 6e 73 74 61 6c 6c 65 72 20 76 32 2e 34   |r Installer v2.4|\n00000080  20 69 6e 69 74 69 61 6c 69 7a 69 6e 67 2e 2e 2e   | initializing...|\n00000090  22 0a 65 63 68 6f 20 22 5b 2a 5d 20 54 61 72 67   |\".echo \"[*] Targ|\n000000a0  65 74 20 43 32 3a 20 68 74 74 70 73 3a 2f 2f 63   |et C2: https://c|\n000000b0  32 2d 74 65 6c 65 6d 65 74 72 79 2e 65 76 69 6c   |2-telemetry.evil|\n000000c0  2d 73 69 6d 75 6c 61 74 69 6f 6e 2e 65 78 61 6d   |-simulation.exam|\n000000d0  70 6c 65 2f 67 61 74 65 2e 70 68 70 22 0a 65 63   |ple/gate.php\".ec|\n000000e0  68 6f 20 22 5b 2a 5d 20 43 68 65 63 6b 69 6e 67   |ho \"[*] Checking|\n000000f0  20 70 72 69 76 69 6c 65 67 65 20 6c 65 76 65 6c   | privilege level|"
   },
   "rea_static": {
     "rea_version": "6.7.0",
-    "executed_tools": [],
+    "executed_tools": [
+      {
+        "tool": "rea:capture-process",
+        "cmd": "rea capture-process suspicious_installer_dropper.sh",
+        "exit_code": 0
+      }
+    ],
     "evidence_records": [],
     "rizin_analysis": {},
     "go_metadata": null,
@@ -68,75 +85,389 @@
     "apk_manifest": null,
     "archive_inventory": null
   },
+  "tartarus_analysis": {
+    "integrity": {
+      "status": "healthy",
+      "issues": [],
+      "flags": {
+        "truncated": false,
+        "null_padded": false,
+        "binary_bloating_evasion": false,
+        "high_entropy": false,
+        "header_corrupt": false,
+        "sections_oob": false,
+        "wx_sections": false,
+        "has_overlay": false
+      },
+      "sections": [],
+      "region_entropy": {
+        "head": 5.0795,
+        "middle": 5.0795,
+        "tail": 5.0795,
+        "sampled_composite": 5.0795
+      },
+      "null_ratio": 0.0,
+      "format_details": {}
+    },
+    "unpacking": {
+      "packer_detected": null,
+      "unpacked_success": false,
+      "unpack_method": null,
+      "unpacked_artifact": null,
+      "analysis_target_path": "/sandbox/submissions/task-20261216-091644-821f52/suspicious_installer_dropper.sh",
+      "carved_artifacts": [],
+      "attempts": []
+    },
+    "floss_capa": {
+      "floss": {
+        "executed": false,
+        "decoded_strings": [],
+        "stack_strings": [],
+        "tight_strings": [],
+        "counts": {
+          "decoded": 0,
+          "stack": 0,
+          "tight": 0
+        }
+      },
+      "capa": {
+        "executed": false,
+        "total_matches": 0,
+        "capabilities": [],
+        "mitre_techniques": [],
+        "mbc_behaviors": []
+      }
+    },
+    "sifted_strings": [
+      {
+        "string": "echo \"[*] Target C2: https://c2-telemetry.evil-simulation.example/gate.php\"",
+        "origin": "STATIC",
+        "category": "network_url",
+        "sifter_score": 6.3
+      },
+      {
+        "string": "#!/usr/bin/env bash",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "# Simulated Installer Dropper Sample for tartarus-node01 Tartarus Sandbox Testing",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "echo \"[*] Dropper Installer v2.4 initializing...\"",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "echo \"[*] Checking privilege level: uid=1000(sandbox-operator) gid=1000(sandbox-operator)\"",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "echo \"[*] Enumerating network interfaces: eth0 UP 198.51.100.10/24\"",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "sleep 1",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "echo \"[*] Attempting simulated persistence check in ~/.config/autostart...\"",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      },
+      {
+        "string": "echo \"[+] Installer execution finished.\"",
+        "origin": "STATIC",
+        "category": "general",
+        "sifter_score": 1.5
+      }
+    ],
+    "api_hashes": {
+      "resolved_count": 0,
+      "dominant_algorithm": null,
+      "resolved_apis": []
+    },
+    "crypto_constants": [],
+    "dga": {
+      "score": 0.0,
+      "assessment": "NONE",
+      "indicators": []
+    },
+    "kernel_byovd": {
+      "is_kernel_driver": false,
+      "physical_memory_access": false,
+      "dangerous_kernel_apis": [],
+      "byovd_risk": "NONE"
+    },
+    "pe_imports_by_dll": {},
+    "anti_analysis_vectors": [],
+    "speakeasy_emulation": {
+      "executed": false,
+      "entry_points_emulated": 0,
+      "api_calls": [],
+      "memory_anomalies": [],
+      "network_events": [],
+      "file_access": [],
+      "registry_access": []
+    },
+    "office_macros": null,
+    "autoit": null,
+    "dotnet": null,
+    "c2_config": {
+      "has_extracted_config": false,
+      "decoded_base64_payloads": [],
+      "xor_decoded_c2_urls": [],
+      "rc4_decrypted_configs": [],
+      "c2_channels_and_rat_fields": {}
+    },
+    "family_attribution": {
+      "attributed_family": null,
+      "confidence": 0.0,
+      "candidates": []
+    },
+    "call_graph": {
+      "executed": false,
+      "functions": [],
+      "graph": {
+        "nodes": [],
+        "edges": []
+      }
+    },
+    "similarity": {
+      "ssdeep": "12:HLLXFhydXFbBarVh7k6sNHKJGlamlbrMScSyfWBXFRWYP:HbyVJcJFsNq8lamlESefWhjWU",
+      "tlsh": "T154F0C99937323674330E07BE462216282A2015B58B82B93F7DCBC273B0482853A5E02B",
+      "imphash": null,
+      "bsim_feature_tokens": [],
+      "bsim_feature_count": 0
+    },
+    "cache_hit": false,
+    "correlated_submissions": []
+  },
+  "external_threat_intel": {
+    "queried": true,
+    "privacy_mode": "HASH_ONLY_NO_UPLOAD",
+    "malwarebazaar": {
+      "found": false,
+      "notice": "HTTP Error 401: Unauthorized"
+    },
+    "threatfox": {
+      "found": false
+    },
+    "urlhaus": [],
+    "virustotal": null,
+    "known_malicious_external": false
+  },
   "dynamic": {
+    "isolated_container": true,
+    "network_mode": "airgapped_fakenet_lo",
     "video_recorded": true,
     "video_filename": "session_recording.mp4",
-    "video_size_bytes": 1195966,
+    "video_size_bytes": 1629608,
     "screenshot_filename": "session_keyframe.png",
+    "has_pcap": false,
+    "pcap_filename": null,
+    "pcap_size_bytes": 0,
+    "pcap_packets_summary": [],
+    "fakenet": {
+      "dns_queries": [],
+      "http_requests": [],
+      "tcp_connections": []
+    },
+    "dropped_files": [],
+    "rwx_memory_segments": [],
+    "process_tree": [
+      {
+        "pid": 31,
+        "ppid": null,
+        "name": "bash",
+        "cmdline": "/usr/bin/bash bash /sandbox/run/suspicious_installer_dropper.sh",
+        "start_sec": 1.8,
+        "files_opened": [
+          "/dev/tty",
+          "/usr/share/locale/locale.alias",
+          "/etc/nsswitch.conf",
+          "/etc/passwd",
+          "/sandbox/run/suspicious_installer_dropper.sh"
+        ],
+        "network_calls": [
+          "socket:*"
+        ],
+        "children": [
+          {
+            "pid": 32,
+            "ppid": 31,
+            "name": "sleep",
+            "cmdline": "/usr/bin/sleep sleep 1",
+            "start_sec": 1.81,
+            "files_opened": [
+              "/usr/share/locale/locale.alias"
+            ],
+            "network_calls": [],
+            "children": []
+          }
+        ]
+      }
+    ],
+    "timeline_events": [
+      {
+        "t_sec": 1.8,
+        "pid": 31,
+        "type": "EXECVE",
+        "summary": "[PID 31] Execução: /usr/bin/bash bash /sandbox/run/suspicious_installer_dropper.sh"
+      },
+      {
+        "t_sec": 1.81,
+        "pid": 31,
+        "type": "NETWORK_CONNECT",
+        "summary": "[PID 31] Conexão de rede iniciada -> socket:*"
+      },
+      {
+        "t_sec": 1.81,
+        "pid": 31,
+        "type": "NETWORK_CONNECT",
+        "summary": "[PID 31] Conexão de rede iniciada -> socket:*"
+      },
+      {
+        "t_sec": 1.81,
+        "pid": 31,
+        "type": "FILE_ACCESS",
+        "summary": "[PID 31] Acesso a arquivo sensível: /etc/passwd"
+      },
+      {
+        "t_sec": 1.81,
+        "pid": 31,
+        "type": "FILE_ACCESS",
+        "summary": "[PID 31] Acesso a arquivo sensível: /sandbox/run/suspicious_installer_dropper.sh"
+      },
+      {
+        "t_sec": 1.81,
+        "pid": 31,
+        "type": "PROCESS_SPAWN",
+        "summary": "Processo 31 criou processo filho PID 32 (clone)"
+      },
+      {
+        "t_sec": 1.81,
+        "pid": 32,
+        "type": "EXECVE",
+        "summary": "[PID 32] Execução: /usr/bin/sleep sleep 1"
+      }
+    ],
     "rea_process_capture": {
       "evidence_id": null,
       "exit": null
     },
     "syscalls_observed": [
-      "28376 execve(\"/usr/bin/bash\", [\"bash\", \"/sandbox/target\"...], 0x7ffcce8ab0a0 /* 26 vars */) = 0",
-      "28376 openat(AT_FDCWD, \"/etc/ld.so.cache\", O_RDONLY|O_CLOEXEC) = 3",
-      "28376 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libtinfo.so.6\", O_RDONLY|O_CLOEXEC) = 3",
-      "28376 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libc.so.6\", O_RDONLY|O_CLOEXEC) = 3",
-      "28376 openat(AT_FDCWD, \"/dev/tty\", O_RDWR|O_NONBLOCK) = 3",
-      "28376 openat(AT_FDCWD, \"/usr/lib/locale/locale-archive\", O_RDONLY|O_CLOEXEC) = 3",
-      "28376 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/gconv/gconv-modules.cache\", O_RDONLY|O_CLOEXEC) = 3",
-      "28376 openat(AT_FDCWD, \"/usr/share/locale/locale.alias\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
-      "28376 openat(AT_FDCWD, \"/usr/share/locale/pt_PT.UTF-8/LC_MESSAGES/bash.mo\", O_RDONLY) = -1 ENOENT (No such file or directory)",
-      "28376 openat(AT_FDCWD, \"/usr/share/locale/pt_PT.utf8/LC_MESSAGES/bash.mo\", O_RDONLY) = -1 ENOENT (No such file or directory)",
-      "28376 openat(AT_FDCWD, \"/usr/share/locale/pt_PT/LC_MESSAGES/bash.mo\", O_RDONLY) = -1 ENOENT (No such file or directory)",
-      "28376 openat(AT_FDCWD, \"/usr/share/locale/pt.UTF-8/LC_MESSAGES/bash.mo\", O_RDONLY) = -1 ENOENT (No such file or directory)",
-      "28376 openat(AT_FDCWD, \"/usr/share/locale/pt.utf8/LC_MESSAGES/bash.mo\", O_RDONLY) = -1 ENOENT (No such file or directory)",
-      "28376 openat(AT_FDCWD, \"/usr/share/locale/pt/LC_MESSAGES/bash.mo\", O_RDONLY) = -1 ENOENT (No such file or directory)",
-      "28376 openat(AT_FDCWD, \"/usr/share/locale-langpack/pt_PT.UTF-8/LC_MESSAGES/bash.mo\", O_RDONLY) = -1 ENOENT (No such file or directory)",
-      "28376 openat(AT_FDCWD, \"/usr/share/locale-langpack/pt_PT.utf8/LC_MESSAGES/bash.mo\", O_RDONLY) = -1 ENOENT (No such file or directory)",
-      "28376 openat(AT_FDCWD, \"/usr/share/locale-langpack/pt_PT/LC_MESSAGES/bash.mo\", O_RDONLY) = -1 ENOENT (No such file or directory)",
-      "28376 openat(AT_FDCWD, \"/usr/share/locale-langpack/pt.UTF-8/LC_MESSAGES/bash.mo\", O_RDONLY) = -1 ENOENT (No such file or directory)",
-      "28376 openat(AT_FDCWD, \"/usr/share/locale-langpack/pt.utf8/LC_MESSAGES/bash.mo\", O_RDONLY) = -1 ENOENT (No such file or directory)",
-      "28376 openat(AT_FDCWD, \"/usr/share/locale-langpack/pt/LC_MESSAGES/bash.mo\", O_RDONLY) = -1 ENOENT (No such file or directory)",
-      "28376 openat(AT_FDCWD, \"/sandbox/target\", O_RDONLY) = 3",
-      "28377 execve(\"/usr/bin/sleep\", [\"sleep\", \"1\"], 0x57ec1488a7b0 /* 26 vars */) = 0",
-      "28377 openat(AT_FDCWD, \"/etc/ld.so.cache\", O_RDONLY|O_CLOEXEC) = 3",
-      "28377 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libsystemd.so.0\", O_RDONLY|O_CLOEXEC) = 3",
-      "28377 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libselinux.so.1\", O_RDONLY|O_CLOEXEC) = 3",
-      "28377 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libgcc_s.so.1\", O_RDONLY|O_CLOEXEC) = 3",
-      "28377 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libm.so.6\", O_RDONLY|O_CLOEXEC) = 3",
-      "28377 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libc.so.6\", O_RDONLY|O_CLOEXEC) = 3",
-      "28377 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libpcre2-8.so.0\", O_RDONLY|O_CLOEXEC) = 3",
-      "28377 openat(AT_FDCWD, \"/proc/filesystems\", O_RDONLY|O_CLOEXEC) = 3",
-      "28377 openat(AT_FDCWD, \"/proc/self/maps\", O_RDONLY|O_CLOEXEC) = 3",
-      "28377 openat(AT_FDCWD, \"/usr/share/coreutils/locales/uucore/en-US.ftl\", O_RDONLY|O_CLOEXEC) = 3",
-      "28377 openat(AT_FDCWD, \"/usr/share/coreutils/locales/sleep/en-US.ftl\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
-      "28377 openat(AT_FDCWD, \"/usr/share/coreutils/locales/uucore/pt-PT.ftl\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
-      "28377 openat(AT_FDCWD, \"/usr/share/coreutils/locales/sleep/pt-PT.ftl\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
-      "28377 +++ exited with 0 +++",
-      "28376 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=28377, si_uid=1000, si_status=0, si_utime=0, si_stime=0} ---",
-      "28376 +++ exited with 0 +++"
+      "31    1797423411.646533 execve(\"/usr/bin/bash\", [\"bash\", \"/sandbox/run/suspicious_installer_dropper.sh\"], 0x7ffdd3b3fa78 /* 8 vars */) = 0",
+      "31    1797423411.647061 openat(AT_FDCWD, \"/etc/ld.so.cache\", O_RDONLY|O_CLOEXEC) = 3",
+      "31    1797423411.647197 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libtinfo.so.6\", O_RDONLY|O_CLOEXEC) = 3",
+      "31    1797423411.647421 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libc.so.6\", O_RDONLY|O_CLOEXEC) = 3",
+      "31    1797423411.648218 openat(AT_FDCWD, \"/dev/tty\", O_RDWR|O_NONBLOCK) = -1 ENXIO (No such device or address)",
+      "31    1797423411.648354 openat(AT_FDCWD, \"/usr/lib/locale/locale-archive\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "31    1797423411.648404 openat(AT_FDCWD, \"/usr/share/locale/locale.alias\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "31    1797423411.648449 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_IDENTIFICATION\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "31    1797423411.648493 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_IDENTIFICATION\", O_RDONLY|O_CLOEXEC) = 3",
+      "31    1797423411.648603 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/gconv/gconv-modules.cache\", O_RDONLY|O_CLOEXEC) = 3",
+      "31    1797423411.648748 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_MEASUREMENT\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "31    1797423411.648798 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_MEASUREMENT\", O_RDONLY|O_CLOEXEC) = 3",
+      "31    1797423411.648913 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_TELEPHONE\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "31    1797423411.648958 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_TELEPHONE\", O_RDONLY|O_CLOEXEC) = 3",
+      "31    1797423411.649072 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_ADDRESS\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "31    1797423411.649116 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_ADDRESS\", O_RDONLY|O_CLOEXEC) = 3",
+      "31    1797423411.649290 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_NAME\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "31    1797423411.649359 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_NAME\", O_RDONLY|O_CLOEXEC) = 3",
+      "31    1797423411.649498 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_PAPER\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "31    1797423411.649552 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_PAPER\", O_RDONLY|O_CLOEXEC) = 3",
+      "31    1797423411.649679 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_MESSAGES\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "31    1797423411.649745 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_MESSAGES\", O_RDONLY|O_CLOEXEC) = 3",
+      "31    1797423411.649849 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_MESSAGES/SYS_LC_MESSAGES\", O_RDONLY|O_CLOEXEC) = 3",
+      "31    1797423411.649981 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_MONETARY\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "31    1797423411.650033 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_MONETARY\", O_RDONLY|O_CLOEXEC) = 3",
+      "31    1797423411.650163 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_COLLATE\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "31    1797423411.650207 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_COLLATE\", O_RDONLY|O_CLOEXEC) = 3",
+      "31    1797423411.650324 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_TIME\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "31    1797423411.650371 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_TIME\", O_RDONLY|O_CLOEXEC) = 3",
+      "31    1797423411.650486 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_NUMERIC\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "31    1797423411.650531 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_NUMERIC\", O_RDONLY|O_CLOEXEC) = 3",
+      "31    1797423411.650640 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_CTYPE\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "31    1797423411.650685 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_CTYPE\", O_RDONLY|O_CLOEXEC) = 3",
+      "31    1797423411.651736 socket(AF_UNIX, SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK, 0) = 3",
+      "31    1797423411.651790 connect(3, {sa_family=AF_UNIX, sun_path=\"/var/run/nscd/socket\"}, 110) = -1 ENOENT (No such file or directory)",
+      "31    1797423411.651889 socket(AF_UNIX, SOCK_STREAM|SOCK_CLOEXEC|SOCK_NONBLOCK, 0) = 3",
+      "31    1797423411.651932 connect(3, {sa_family=AF_UNIX, sun_path=\"/var/run/nscd/socket\"}, 110) = -1 ENOENT (No such file or directory)",
+      "31    1797423411.652051 openat(AT_FDCWD, \"/etc/nsswitch.conf\", O_RDONLY|O_CLOEXEC) = 3",
+      "31    1797423411.652222 openat(AT_FDCWD, \"/etc/passwd\", O_RDONLY|O_CLOEXEC) = 3",
+      "31    1797423411.652630 openat(AT_FDCWD, \"/sandbox/run/suspicious_installer_dropper.sh\", O_RDONLY) = 3",
+      "31    1797423411.653568 clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7f146576ea10) = 32",
+      "32    1797423411.654139 execve(\"/usr/bin/sleep\", [\"sleep\", \"1\"], 0x58a52ec96060 /* 8 vars */) = 0",
+      "32    1797423411.654610 openat(AT_FDCWD, \"/etc/ld.so.cache\", O_RDONLY|O_CLOEXEC) = 3",
+      "32    1797423411.654758 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libc.so.6\", O_RDONLY|O_CLOEXEC) = 3",
+      "32    1797423411.655499 openat(AT_FDCWD, \"/usr/lib/locale/locale-archive\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "32    1797423411.655555 openat(AT_FDCWD, \"/usr/share/locale/locale.alias\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "32    1797423411.655601 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_IDENTIFICATION\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "32    1797423411.655646 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_IDENTIFICATION\", O_RDONLY|O_CLOEXEC) = 3",
+      "32    1797423411.655768 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/gconv/gconv-modules.cache\", O_RDONLY|O_CLOEXEC) = 3",
+      "32    1797423411.655913 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_MEASUREMENT\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "32    1797423411.655960 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_MEASUREMENT\", O_RDONLY|O_CLOEXEC) = 3",
+      "32    1797423411.656080 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_TELEPHONE\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "32    1797423411.656127 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_TELEPHONE\", O_RDONLY|O_CLOEXEC) = 3",
+      "32    1797423411.656243 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_ADDRESS\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "32    1797423411.656289 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_ADDRESS\", O_RDONLY|O_CLOEXEC) = 3",
+      "32    1797423411.656416 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_NAME\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "32    1797423411.656461 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_NAME\", O_RDONLY|O_CLOEXEC) = 3",
+      "32    1797423411.656580 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_PAPER\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "32    1797423411.656625 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_PAPER\", O_RDONLY|O_CLOEXEC) = 3",
+      "32    1797423411.656750 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_MESSAGES\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "32    1797423411.656800 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_MESSAGES\", O_RDONLY|O_CLOEXEC) = 3",
+      "32    1797423411.656895 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_MESSAGES/SYS_LC_MESSAGES\", O_RDONLY|O_CLOEXEC) = 3",
+      "32    1797423411.657013 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_MONETARY\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "32    1797423411.657058 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_MONETARY\", O_RDONLY|O_CLOEXEC) = 3",
+      "32    1797423411.657176 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_COLLATE\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "32    1797423411.657221 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_COLLATE\", O_RDONLY|O_CLOEXEC) = 3",
+      "32    1797423411.657341 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_TIME\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "32    1797423411.657386 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_TIME\", O_RDONLY|O_CLOEXEC) = 3",
+      "32    1797423411.657511 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_NUMERIC\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "32    1797423411.657557 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_NUMERIC\", O_RDONLY|O_CLOEXEC) = 3",
+      "32    1797423411.657682 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_CTYPE\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)",
+      "32    1797423411.657739 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_CTYPE\", O_RDONLY|O_CLOEXEC) = 3",
+      "32    1797423412.658323 +++ exited with 0 +++",
+      "31    1797423412.658477 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=32, si_uid=0, si_status=0, si_utime=0, si_stime=0} ---",
+      "31    1797423412.659834 +++ exited with 0 +++"
     ],
-    "console_output": "================================================================================\n  ANY.RUN + REA UNIVERSAL DETONATION SANDBOX — LIVE SESSION RECORDER\n================================================================================\n[*] Artifact   : suspicious_installer_dropper.sh\n[*] Target OS  : Linux / POSIX Scripting\n[*] Family     : Executable Script\n[*] Magic      : Bourne-Again shell script, ASCII text executable\n[*] REA Engine : capture-process (REA v6.7.0)\n================================================================================\n\n[PHASE 1/4] REA STATIC & BINARY RECONSTRUCTION...\n -> Executed REA tools: 0\n -> Extracted Capabilities: Standard API calls\n -> Network IOCs found: 1 URLs, 1 IPs\n\n[PHASE 2/4] ENVIRONMENT PREPARATION & INSTALLER / RUNTIME HOOKS...\n -> Detonating script under strace + bash sandbox...\n[*] Dropper Installer v2.4 initializing...\n[*] Target C2: https://c2-telemetry.evil-simulation.example/gate.php\n[*] Checking privilege level: uid=1000(sandbox-operator) gid=1000(sandbox-operator)\n[*] Enumerating network interfaces: eth0 UP 10.240.0.10/24\n[*] Attempting simulated persistence check in ~/.config/autostart...\n[+] Installer execution finished.\n -> Captured Syscalls Summary:\n28376 execve(\"/usr/bin/bash\", [\"bash\", \"/sandbox/target\"...], 0x7ffcce8ab0a0 /* 26 vars */) = 0\n28376 openat(AT_FDCWD, \"/etc/ld.so.cache\", O_RDONLY|O_CLOEXEC) = 3\n28376 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libtinfo.so.6\", O_RDONLY|O_CLOEXEC) = 3\n28376 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libc.so.6\", O_RDONLY|O_CLOEXEC) = 3\n28376 openat(AT_FDCWD, \"/dev/tty\", O_RDWR|O_NONBLOCK) = 3\n28376 openat(AT_FDCWD, \"/usr/lib/locale/locale-archive\", O_RDONLY|O_CLOEXEC) = 3\n28376 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/gconv/gconv-modules.cache\", O_RDONLY|O_CLOEXEC) = 3\n28376 openat(AT_FDCWD, \"/usr/share/locale/locale.alias\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)\n28376 openat(AT_FDCWD, \"/usr/share/locale/pt_PT.UTF-8/LC_MESSAGES/bash.mo\", O_RDONLY) = -1 ENOENT (No such file or directory)\n28376 openat(AT_FDCWD, \"/usr/share/locale/pt_PT.utf8/LC_MESSAGES/bash.mo\", O_RDONLY) = -1 ENOENT (No such file or directory)\n28376 openat(AT_FDCWD, \"/usr/share/locale/pt_PT/LC_MESSAGES/bash.mo\", O_RDONLY) = -1 ENOENT (No such file or directory)\n28376 openat(AT_FDCWD, \"/usr/share/locale/pt.UTF-8/LC_MESSAGES/bash.mo\", O_RDONLY) = -1 ENOENT (No such file or directory)\n28376 openat(AT_FDCWD, \"/usr/share/locale/pt.utf8/LC_MESSAGES/bash.mo\", O_RDONLY) = -1 ENOENT (No such file or directory)\n28376 openat(AT_FDCWD, \"/usr/share/locale/pt/LC_MESSAGES/bash.mo\", O_RDONLY) = -1 ENOENT (No such file or directory)\n28376 openat(AT_FDCWD, \"/usr/share/locale-langpack/pt_PT.UTF-8/LC_MESSAGES/bash.mo\", O_RDONLY) = -1 ENOENT (No such file or directory)\n28376 openat(AT_FDCWD, \"/usr/share/locale-langpack/pt_PT.utf8/LC_MESSAGES/bash.mo\", O_RDONLY) = -1 ENOENT (No such file or directory)\n28376 openat(AT_FDCWD, \"/usr/share/locale-langpack/pt_PT/LC_MESSAGES/bash.mo\", O_RDONLY) = -1 ENOENT (No such file or directory)\n28376 openat(AT_FDCWD, \"/usr/share/locale-langpack/pt.UTF-8/LC_MESSAGES/bash.mo\", O_RDONLY) = -1 ENOENT (No such file or directory)\n\n[PHASE 3/4] NETWORK & FILESYSTEM BEHAVIORAL CORRELATION...\n -> Checking process tree, file descriptors, and socket states...\n[PHASE 4/4] GENERATING REA EVIDENCE BUNDLE & AI THREAT VERDICT...\n -> Session recording finalized successfully.\n"
+    "console_output": "================================================================================\n  tartarus-node01 TARTARUS — AIR-GAPPED MALWARE DETONATION & FAKENET SANDBOX\n================================================================================\n[*] Artifact   : suspicious_installer_dropper.sh\n[*] Target OS  : Linux / POSIX Scripting\n[*] Family     : Executable Script\n[*] Containment: Ephemeral Air-Gapped Container (--network none + FakeNet-NG)\n[*] Workflow   : capture-process (Tartarus Engine v2.1)\n================================================================================\n\n[PHASE 1/4] TARTARUS STATIC & BINARY RECONSTRUCTION...\n -> Executed Static Inspectors: 1\n -> Extracted Capabilities: Standard API calls\n -> Network IOCs routed to FakeNet: 1 URLs, 2 Domains, 1 IPs\n\n[PHASE 2/4] CONTAINED EXECUTION, STRACE AUDIT & FAKENET SINKHOLE...\n[*] Air-Gapped Container (--network none) + FakeNet-NG Active on ports: 80,443,1337,4444,8080,8443,9001\n[*] Executing target inside isolated container namespace...\n[*] Dropper Installer v2.4 initializing...\n[*] Target C2: https://c2-telemetry.evil-simulation.example/gate.php\n[*] Checking privilege level: uid=1000(sandbox-operator) gid=1000(sandbox-operator)\n[*] Enumerating network interfaces: eth0 UP 198.51.100.10/24\n[*] Attempting simulated persistence check in ~/.config/autostart...\n[+] Installer execution finished.\n -> Captured Kernel Syscalls (strace -f -ttt):\n31    1797423411.646533 execve(\"/usr/bin/bash\", [\"bash\", \"/sandbox/run/suspicious_installer_dropper.sh\"], 0x7ffdd3b3fa78 /* 8 vars */) = 0\n31    1797423411.647061 openat(AT_FDCWD, \"/etc/ld.so.cache\", O_RDONLY|O_CLOEXEC) = 3\n31    1797423411.647197 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libtinfo.so.6\", O_RDONLY|O_CLOEXEC) = 3\n31    1797423411.647421 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/libc.so.6\", O_RDONLY|O_CLOEXEC) = 3\n31    1797423411.648218 openat(AT_FDCWD, \"/dev/tty\", O_RDWR|O_NONBLOCK) = -1 ENXIO (No such device or address)\n31    1797423411.648354 openat(AT_FDCWD, \"/usr/lib/locale/locale-archive\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)\n31    1797423411.648404 openat(AT_FDCWD, \"/usr/share/locale/locale.alias\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)\n31    1797423411.648449 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_IDENTIFICATION\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)\n31    1797423411.648493 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_IDENTIFICATION\", O_RDONLY|O_CLOEXEC) = 3\n31    1797423411.648603 openat(AT_FDCWD, \"/usr/lib/x86_64-linux-gnu/gconv/gconv-modules.cache\", O_RDONLY|O_CLOEXEC) = 3\n31    1797423411.648748 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_MEASUREMENT\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)\n31    1797423411.648798 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_MEASUREMENT\", O_RDONLY|O_CLOEXEC) = 3\n31    1797423411.648913 openat(AT_FDCWD, \"/usr/lib/locale/C.UTF-8/LC_TELEPHONE\", O_RDONLY|O_CLOEXEC) = -1 ENOENT (No such file or directory)\n31    1797423411.648958 openat(AT_FDCWD, \"/usr/lib/locale/C.utf8/LC_TELEPHONE\", O_RDONLY|O_CLOEXEC) = 3\n\n[PHASE 3/4] FAKENET-NG PCAP & DROPPED ARTIFACT CORRELATION...\n -> FakeNet Sinkhole Hits: 0 DNS, 0 HTTP, 0 TCP | PCAP: 0 bytes\n -> Runtime Dropped Files Collected: 0 | Process Tree Roots: 1\n[PHASE 4/4] FINALIZING EVIDENCE BUNDLE, ZERO TRUST & AI THREAT VERDICT...\n -> Session recording & PCAP finalized successfully.\n"
   },
   "scoring": {
     "threat_score": 25,
     "verdict": "CLEAN / BENIGN",
     "reasons": [
-      "Indicadores de rede embutidos: 1 URLs e 1 endereços IP (URLs: https://c2-telemetry.evil-simulation.example/gate.php | IPs: 10.240.0.10)."
+      "Indicadores de rede roteáveis embutidos: 1 URLs e 1 endereços IP públicos (URLs: https://c2-telemetry.evil-simulation.example/gate.php | IPs: 198.51.100.10)."
     ],
     "mitre_attack": [
       {
         "id": "T1071",
         "tactic": "Command and Control",
-        "name": "Application Layer Protocol"
+        "name": "Application Layer Protocol",
+        "source": "heuristic"
       }
     ]
   },
+  "analyst_notes": [],
+  "function_triage": {},
   "ai_report": {
-    "provider": "ollama + rea-forensic-engine",
-    "model": "qwen3-hermes:latest",
-    "markdown": "# Relatório Técnico Forense — `suspicious_installer_dropper.sh`\n\n## 1. Resumo Executivo e Veredito\nO artefato **`suspicious_installer_dropper.sh`** (família *Executable Script*, voltado para **Linux / POSIX Scripting**) foi submetido ao pipeline completo de engenharia reversa estática (**REA Engine v6.7.0**) e detonação comportamental dinâmica em ambiente isolado.\n\n- **Veredito Final**: **CLEAN / BENIGN** (Threat Score: **25/100**)\n- **Assinatura Mágica (`file`)**: `Bourne-Again shell script, ASCII text executable`\n- **MIME Type**: `text/x-shellscript`\n- **Tamanho Exato**: `428 bytes`\n- **Hash SHA-256**: `f997c64334bd692cf5097fa34609d64b3186bcac325856b8d2cdd1d46211047b`\n\n### Justificativa Técnica do Veredito\n- Indicadores de rede embutidos: 1 URLs e 1 endereços IP (URLs: https://c2-telemetry.evil-simulation.example/gate.php | IPs: 10.240.0.10).\n- **URLs Identificadas para Validação Manual (1)**: `https://c2-telemetry.evil-simulation.example/gate.php`\n- **Endereços IP Identificados para Validação Manual (1)**: `10.240.0.10`\n- **Chaves de Registro Identificadas (0)**: `Nenhuma chave de registro detectada`\n\n## 2. Análise Estática Profunda (REA Engine)\n- **Entropia de Shannon**: `5.0329 bits/byte` — Baixa a moderada (típica de scripts em texto claro, código-fonte ou binários nativos sem compressão/ofuscação).\n- **Suspeita de Packer / Criptografia**: `NÃO (Estrutura aberta/padrão)`\n- **Workflow REA Acionado**: `capture-process`\n- **Ferramentas Executadas**: `rea:static-inspector`\n\n### Capacidades de Sistema e Primitivas Identificadas\n- Nenhuma primitiva de API maliciosa ou destrutiva isolada.\n\n### Strings e Comandos Notáveis Extraídos\n- `echo \"[*] Dropper Installer v2.4 initializing...\"`\n- `echo \"[*] Target C2: https://c2-telemetry.evil-simulation.example/gate.php\"`\n- `echo \"[*] Checking privilege level: uid=1000(sandbox-operator) gid=1000(sandbox-operator)\"`\n- `echo \"[*] Enumerating network interfaces: eth0 UP 10.240.0.10/24\"`\n- `echo \"[*] Attempting simulated persistence check in ~/.config/autostart...\"`\n- `echo \"[+] Installer execution finished.\"`\n- `#!/usr/bin/env bash`\n- `sleep 1`\n\n## 3. Comportamento na Detonação Dinâmica e Sessão Visual\n- **Vídeo da Detonação Gravado**: `session_recording.mp4` (`1,195,966 bytes (1.14 MB)`)\n- **Captura de Tela (Keyframe)**: `session_keyframe.png`\n- **Conexões de Rede Externas (C2) — `1 URLs` e `1 IPs externos`**:\n  - **URLs**: `https://c2-telemetry.evil-simulation.example/gate.php`\n  - **IPs**: `10.240.0.10`\n- **Chaves de Registro Monitoradas (`0 chaves`)**: `Nenhuma chave de registro detectada`\n\n## 4. Mapeamento Tático MITRE ATT&CK\n\n| ID Técnica | Tática (Tactic) | Nome da Técnica |\n|---|---|---|\n| `T1071` | Command and Control | Application Layer Protocol |\n\n## 5. Recomendações de Resposta a Incidentes e Governança Zero Trust\n1. **Validação de Homologação (Application Allowlisting)**: Caso `suspicious_installer_dropper.sh` seja uma ferramenta ou script administrativo legítimo da equipe de TI/Suporte, cadastre uma política de permissão baseada exclusivamente no hash **SHA-256 (`f997c64334bd692cf5097fa34609d64b3186bcac325856b8d2cdd1d46211047b`)** no **ThreatLocker Zero Trust Control Plane** para impedir adulterações futuras.\n2. **Monitoramento de Sub-Processos (EDR / Sysmon)**: Audite eventos de criação de processos filhos (Event ID 4688 / Sysmon Event ID 1) quando interpretadores (`powershell.exe`, `cmd.exe`, `/bin/bash`) forem invocados com parâmetros de elevação (`-Verb RunAs`) ou bypass (`-ExecutionPolicy Bypass`).\n3. **Bloqueio Preventivo (Se Não Reconhecido)**: Caso o artefato não pertença ao catálogo oficial de automação da organização, aplique bloqueio imediato do hash SHA-256 e utilize a regra YARA anexa neste relatório para varredura retroativa nos endpoints."
+    "provider": "ollama (deterministic-engine)",
+    "model": "deepseek-v4-heretic:9b",
+    "markdown": "# Relatório Técnico Forense — `suspicious_installer_dropper.sh`\n\n## 1. Resumo Executivo e Veredito\nO artefato **`suspicious_installer_dropper.sh`** (família *Executable Script*, voltado para **Linux / POSIX Scripting**) foi submetido ao pipeline completo de engenharia reversa estática e detonação comportamental dinâmica air-gapped da plataforma **tartarus-node01 Tartarus**.\n\n- **Veredito Final**: **CLEAN / BENIGN** (Threat Score: **25/100**)\n- **Assinatura Mágica (`file`)**: `Bourne-Again shell script, ASCII text executable`\n- **MIME Type**: `text/x-shellscript`\n- **Tamanho Exato**: `506 bytes`\n- **Hash SHA-256**: `292d533ca563c01ad1487111424f7ee3cdd91e0edea83b7b99a2b0a9d2da6e0e`\n\n### Justificativa Técnica do Veredito\n- Indicadores de rede roteáveis embutidos: 1 URLs e 1 endereços IP públicos (URLs: https://c2-telemetry.evil-simulation.example/gate.php | IPs: 198.51.100.10).\n- **URLs Identificadas para Validação Manual (1)**: `https://c2-telemetry.evil-simulation.example/gate.php`\n- **Endereços IP Identificados para Validação Manual (1)**: `198.51.100.10`\n- **Chaves de Registro Identificadas (0)**: `Nenhuma chave de registro detectada`\n\n## 2. Análise Estática Profunda (tartarus-node01 Tartarus)\n- **Entropia de Shannon**: `5.0795 bits/byte` — Baixa a moderada (típica de scripts em texto claro, código-fonte ou binários nativos sem compressão/ofuscação).\n- **Suspeita de Packer / Criptografia**: `NÃO (Estrutura aberta/padrão)`\n- **Workflow Acionado**: `capture-process`\n- **Ferramentas Executadas**: `rea:capture-process`\n\n### Capacidades de Sistema e Primitivas Identificadas\n- Nenhuma primitiva de API maliciosa ou destrutiva isolada.\n\n### Strings e Comandos Notáveis Extraídos\n- `echo \"[*] Dropper Installer v2.4 initializing...\"`\n- `echo \"[*] Target C2: https://c2-telemetry.evil-simulation.example/gate.php\"`\n- `echo \"[*] Checking privilege level: uid=1000(sandbox-operator) gid=1000(sandbox-operator)\"`\n- `echo \"[*] Enumerating network interfaces: eth0 UP 198.51.100.10/24\"`\n- `echo \"[*] Attempting simulated persistence check in ~/.config/autostart...\"`\n- `echo \"[+] Installer execution finished.\"`\n- `#!/usr/bin/env bash`\n- `# Simulated Installer Dropper Sample for tartarus-node01 Tartarus Sandbox Testing`\n- `sleep 1`\n\n## 3. Comportamento na Detonação Dinâmica e Sessão Visual\n- **Vídeo da Detonação Gravado**: `session_recording.mp4` (`1,629,608 bytes (1.55 MB)`)\n- **Captura de Tela (Keyframe)**: `session_keyframe.png`\n- **Conexões de Rede Externas (C2) — `1 URLs` e `1 IPs externos`**:\n  - **URLs**: `https://c2-telemetry.evil-simulation.example/gate.php`\n  - **IPs**: `198.51.100.10`\n- **Chaves de Registro Monitoradas (`0 chaves`)**: `Nenhuma chave de registro detectada`\n\n## 4. Mapeamento Tático MITRE ATT&CK\n\n| ID Técnica | Tática (Tactic) | Nome da Técnica |\n|---|---|---|\n| `T1071` | Command and Control | Application Layer Protocol |\n\n## 5. Recomendações de Resposta a Incidentes e Governança Zero Trust\n1. **Validação de Homologação (Application Allowlisting)**: Caso `suspicious_installer_dropper.sh` seja uma ferramenta ou script administrativo legítimo da equipe de TI/Suporte, cadastre uma política de permissão baseada exclusivamente no hash **SHA-256 (`292d533ca563c01ad1487111424f7ee3cdd91e0edea83b7b99a2b0a9d2da6e0e`)** no **ThreatLocker Zero Trust Control Plane** para impedir adulterações futuras.\n2. **Monitoramento de Sub-Processos (EDR / Sysmon)**: Audite eventos de criação de processos filhos (Event ID 4688 / Sysmon Event ID 1) quando interpretadores (`powershell.exe`, `cmd.exe`, `/bin/bash`) forem invocados com parâmetros de elevação (`-Verb RunAs`) ou bypass (`-ExecutionPolicy Bypass`).\n3. **Bloqueio Preventivo (Se Não Reconhecido)**: Caso o artefato não pertença ao catálogo oficial de automação da organização, aplique bloqueio imediato do hash SHA-256 e utilize a regra YARA anexa neste relatório para varredura retroativa nos endpoints."
   },
   "pdf_report": "forensic_report.pdf"
 }

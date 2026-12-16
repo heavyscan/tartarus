@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ANY.RUN + REA — Interactive Malware & Binary Detonation Sandbox</title>
+  <title>HeavyScan Tartarus — Air-Gapped Malware Detonation &amp; Reverse Engineering Sandbox</title>
+  <script src="/vendor/dagre.min.js"></script>
+  <script src="/vendor/cytoscape.min.js"></script>
+  <script src="/vendor/cytoscape-dagre.js"></script>
   <style>
     :root {
       --bg-dark: #070d14;
@@ -17,6 +20,7 @@
       --malicious: #ef4444;
       --suspicious: #f59e0b;
       --clean: #10b981;
+      --purple: #a855f7;
       --radius: 11px;
     }
 
@@ -30,12 +34,11 @@
       flex-direction: column;
     }
 
-    /* Top Navigation Bar (ANY.RUN Style) */
     .navbar {
-      height: 64px;
-      background: rgba(13, 23, 36, 0.95);
+      min-height: 68px;
+      background: rgba(13, 23, 36, 0.96);
       border-bottom: 1px solid var(--border);
-      padding: 0 24px;
+      padding: 8px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -43,35 +46,33 @@
       top: 0;
       z-index: 100;
       backdrop-filter: blur(8px);
+      gap: 12px;
+      flex-wrap: wrap;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
     }
-    .brand-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-blue));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 16px;
-      color: #fff;
-      box-shadow: 0 0 18px rgba(0, 210, 255, 0.4);
+    .brand-badge-img {
+      height: 44px;
+      width: auto;
+      border-radius: 8px;
+      object-fit: contain;
+      border: 1px solid rgba(0, 210, 255, 0.35);
+      box-shadow: 0 0 16px rgba(0, 210, 255, 0.25);
+      background: #060c14;
     }
     .brand-name {
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 800;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
     }
     .brand-tag {
       font-size: 11px;
       color: var(--accent);
       text-transform: uppercase;
-      letter-spacing: 1px;
+      letter-spacing: 0.9px;
     }
 
     .nav-actions {
@@ -81,13 +82,31 @@
       flex-wrap: wrap;
     }
 
+    .sse-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 99px;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sse-pill.offline {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+    }
+
     .btn {
-      padding: 8px 14px;
+      padding: 7px 13px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg-card);
       color: var(--text);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -97,21 +116,23 @@
       transition: all 0.16s ease;
     }
     .btn:hover { border-color: var(--accent); filter: brightness(1.15); }
+    .btn-sm { padding: 4px 9px; font-size: 11px; border-radius: 6px; }
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), var(--accent-blue));
       border-color: var(--accent);
       color: #fff;
+    }
+    .btn-purple {
+      background: rgba(168, 85, 247, 0.18);
+      border-color: rgba(168, 85, 247, 0.55);
+      color: #d8b4fe;
     }
     .btn-danger {
       background: rgba(239, 68, 68, 0.18);
       border-color: var(--malicious);
       color: #f87171;
     }
-    .btn-danger:hover {
-      background: rgba(239, 68, 68, 0.32);
-      border-color: #f87171;
-      color: #fff;
-    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.32); color: #fff; }
     .btn-icon-del {
       background: rgba(239, 68, 68, 0.14);
       border: 1px solid rgba(239, 68, 68, 0.45);
@@ -120,29 +141,21 @@
       padding: 2px 7px;
       font-size: 11px;
       cursor: pointer;
-      transition: all 0.15s ease;
-      line-height: 1.3;
     }
-    .btn-icon-del:hover {
-      background: var(--malicious);
-      color: #fff;
-      border-color: var(--malicious);
-    }
+    .btn-icon-del:hover { background: var(--malicious); color: #fff; }
     .btn-success {
       background: rgba(16, 185, 129, 0.18);
       border-color: var(--clean);
       color: #34d399;
     }
 
-    /* Layout Container */
     .workspace {
       display: grid;
       grid-template-columns: 360px 1fr;
       flex: 1;
-      min-height: calc(100vh - 64px);
+      min-height: calc(100vh - 68px);
     }
 
-    /* Left Column: Upload Dropzone & Task Queue */
     .left-sidebar {
       background: rgba(13, 23, 36, 0.85);
       border-right: 1px solid var(--border);
@@ -157,7 +170,7 @@
       border: 2px dashed rgba(0, 210, 255, 0.45);
       background: rgba(18, 32, 51, 0.65);
       border-radius: var(--radius);
-      padding: 22px 16px;
+      padding: 20px 14px;
       text-align: center;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -166,23 +179,10 @@
       border-color: var(--accent);
       background: rgba(0, 210, 255, 0.12);
     }
-    .dropzone-title {
-      font-weight: 700;
-      font-size: 14px;
-      margin-bottom: 6px;
-      color: #fff;
-    }
-    .dropzone-sub {
-      font-size: 11.5px;
-      color: var(--muted);
-      line-height: 1.45;
-    }
+    .dropzone-title { font-weight: 700; font-size: 13.5px; margin-bottom: 6px; color: #fff; }
+    .dropzone-sub { font-size: 11.3px; color: var(--muted); line-height: 1.45; }
 
-    .demo-bar {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .demo-bar { display: flex; flex-direction: column; gap: 6px; }
     .section-label {
       font-size: 11px;
       text-transform: uppercase;
@@ -192,12 +192,7 @@
       margin-bottom: 4px;
     }
 
-    .task-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex: 1;
-    }
+    .task-list { display: flex; flex-direction: column; gap: 8px; flex: 1; }
     .task-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -212,18 +207,8 @@
       box-shadow: 0 0 0 1px var(--accent);
       background: rgba(0, 114, 255, 0.14);
     }
-    .task-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 6px;
-    }
-    .task-name {
-      font-weight: 700;
-      font-size: 13px;
-      word-break: break-all;
-    }
+    .task-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .task-name { font-weight: 700; font-size: 13px; word-break: break-all; }
     .verdict-pill {
       padding: 2px 8px;
       border-radius: 99px;
@@ -236,31 +221,20 @@
     .verdict-CLEAN { background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid #10b981; }
     .verdict-ANALYZING { background: rgba(0,210,255,0.2); color: var(--accent); border: 1px solid var(--accent); }
 
-    .progress-bar {
-      height: 5px;
-      background: #08101a;
-      border-radius: 99px;
-      overflow: hidden;
-      margin-top: 6px;
-    }
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--accent), var(--accent-blue));
-      transition: width 0.3s ease;
-    }
+    .progress-bar { height: 5px; background: #08101a; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-blue)); transition: width 0.3s ease; }
 
-    /* Right Main View: ANY.RUN Arena (Video Player + Telemetry Tabs + AI Report) */
     .main-arena {
-      padding: 22px 26px 60px;
+      padding: 20px 24px 60px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
 
     .arena-grid {
       display: grid;
-      grid-template-columns: 1.25fr 1fr;
+      grid-template-columns: 1.18fr 1fr;
       gap: 18px;
     }
 
@@ -274,17 +248,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
-      gap: 10px;
-    }
-    .panel-title {
-      font-size: 15px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
       gap: 8px;
     }
+    .panel-title { font-size: 14.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
 
     .video-box {
       background: #03070b;
@@ -297,68 +265,61 @@
       justify-content: center;
       position: relative;
     }
-    video {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      background: #000;
-    }
+    video { width: 100%; height: 100%; object-fit: contain; background: #000; }
 
     .score-dial {
       display: flex;
       align-items: center;
-      gap: 16px;
-      padding: 14px;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 14px;
       border-radius: 10px;
       background: var(--bg-card);
       border: 1px solid var(--border);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
     }
-    .score-number {
-      font-size: 34px;
-      font-weight: 900;
-      min-width: 78px;
-      text-align: center;
-    }
+    .score-left { display: flex; align-items: center; gap: 14px; }
+    .score-number { font-size: 32px; font-weight: 900; min-width: 74px; text-align: center; }
 
-    .meta-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12.5px;
+    .badge-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-right: 5px;
+      margin-top: 4px;
     }
-    .meta-table td {
-      padding: 7px 8px;
-      border-bottom: 1px solid rgba(30, 53, 82, 0.55);
-      vertical-align: top;
-    }
-    .meta-table td:first-child {
-      color: var(--muted);
-      width: 135px;
-      font-weight: 600;
-    }
+    .badge-family { background: rgba(239, 68, 68, 0.22); border: 1px solid #ef4444; color: #fca5a5; }
+    .badge-cache { background: rgba(168, 85, 247, 0.2); border: 1px solid #a855f7; color: #e9d5ff; }
+    .badge-packer { background: rgba(245, 158, 11, 0.2); border: 1px solid #f59e0b; color: #fde68a; }
+
+    .meta-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .meta-table td { padding: 6px 8px; border-bottom: 1px solid rgba(30, 53, 82, 0.55); vertical-align: top; }
+    .meta-table td:first-child { color: var(--muted); width: 132px; font-weight: 600; }
     .mono {
       font-family: 'JetBrains Mono', 'Fira Code', monospace;
-      font-size: 11.5px;
+      font-size: 11.3px;
       color: #93c5fd;
       word-break: break-all;
     }
 
-    /* Sub-tabs inside Main Arena */
     .subtabs {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
       margin-bottom: 14px;
       flex-wrap: wrap;
     }
     .subtab {
-      padding: 7px 14px;
+      padding: 7px 12px;
       border-radius: 8px;
       background: var(--bg-card);
       border: 1px solid var(--border);
       color: var(--muted);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -372,16 +333,90 @@
       background: #060b11;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 18px;
+      padding: 16px;
       white-space: pre-wrap;
-      line-height: 1.65;
-      font-size: 13.5px;
+      line-height: 1.6;
+      font-size: 13px;
       color: #e2e8f0;
-      max-height: 560px;
+      max-height: 580px;
       overflow-y: auto;
     }
 
-    /* Modal for AI Settings */
+    .tartarus-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 14px;
+    }
+    .subcard {
+      background: #08101a;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 14px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .subcard h4 {
+      font-size: 12.5px;
+      color: var(--accent);
+      margin-bottom: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .data-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.8px;
+    }
+    .data-tbl th {
+      text-align: left;
+      padding: 7px 8px;
+      background: #101d2f;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+    }
+    .data-tbl td {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(30, 53, 82, 0.45);
+      vertical-align: middle;
+    }
+    .data-tbl tr:hover { background: rgba(0, 210, 255, 0.06); }
+
+    .entropy-bar-wrap {
+      width: 100px;
+      height: 8px;
+      background: #0b1522;
+      border-radius: 99px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    .entropy-bar-fill { height: 100%; border-radius: 99px; }
+
+    #cy-callgraph {
+      width: 100%;
+      height: 440px;
+      background: #050a10;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-bottom: 14px;
+    }
+
+    .triage-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      background: #09131f;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -404,20 +439,15 @@
       flex-direction: column;
       gap: 14px;
     }
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 12.5px;
-    }
+    .form-group { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; }
     .form-group label { color: var(--muted); font-weight: 600; }
-    input[type="text"], input[type="password"], input[type="number"], select {
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
       background: #060c14;
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 9px 12px;
+      padding: 8px 11px;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 12.5px;
     }
 
     @media (max-width: 1024px) {
@@ -428,48 +458,57 @@
 </head>
 <body>
 
-  <!-- NAVBAR -->
+  <!-- NAVBAR WITH OFFICIAL HEAVYSCAN LOGO BADGE -->
   <header class="navbar">
     <div class="brand">
-      <div class="brand-logo">AR</div>
+      <img src="/assets/heavyscan-logo-badge.png" alt="HeavyScan Official Badge" class="brand-badge-img" />
       <div>
-        <div class="brand-name">ANY.RUN + REA SANDBOX</div>
-      <div class=" brand-tag">Universal Multi-OS Detonation • Video Recording • AI Forensics</div>
+        <div class="brand-name">HEAVYSCAN • TARTARUS SANDBOX</div>
+        <div class="brand-tag">Air-Gapped Detonation • FLOSS/capa/Speakeasy • Call Graph • Evidence-First AI</div>
       </div>
     </div>
     <div class="nav-actions">
-      <button class="btn" onclick="openSettingsModal()">⚙️ Configurar IA (Local Ollama / API)</button>
-      <label for="file-input" class="btn btn-primary" style="cursor:pointer;">➕ Enviar Arquivos (Sem Limites)</label>
+      <span class="sse-pill" id="sse-indicator">🟢 SSE Tempo Real</span>
+      <button class="btn btn-purple" onclick="switchArenaTab('diff', document.getElementById('subtab-diff-btn'))">⚖️ Comparar Submissões (Diff)</button>
+      <button class="btn" onclick="openSettingsModal()">⚙️ IA, Threat Intel & SOC</button>
+      <label for="file-input" class="btn btn-primary" style="cursor:pointer;">➕ Enviar Arquivos / ZIP / EML</label>
     </div>
   </header>
 
   <div class="workspace">
-    <!-- LEFT SIDEBAR: UPLOAD & SUBMISSIONS QUEUE -->
+    <!-- LEFT SIDEBAR -->
     <aside class="left-sidebar">
       <input type="file" id="file-input" multiple accept="*/*" style="position:absolute; left:-9999px; width:1px; height:1px; opacity:0;" onchange="uploadFiles(this.files)" />
       <label for="file-input" class="dropzone" id="dropzone" style="display:block;">
-        <div style="font-size:26px; margin-bottom:6px;">📦</div>
-        <div class="dropzone-title" id="dropzone-status-title">Toque ou Arraste para Detonar Arquivos</div>
+        <div style="font-size:24px; margin-bottom:5px;">📦</div>
+        <div class="dropzone-title" id="dropzone-status-title">Toque ou Arraste para Detonar Artefatos</div>
         <div class="dropzone-sub" id="dropzone-status-sub">
-          Sem limite de tamanho ou quantidade.<br>
-          Suporta <strong>PDF / Office (.pdf, .docx, .xlsx)</strong>, <strong>Windows (.exe, .dll, .msi, .ps1)</strong>, <strong>Linux (.elf, .deb, .sh, .py)</strong>, <strong>Android (.apk)</strong>, <strong>macOS</strong>, <strong>WASM</strong>, <strong>SQLite</strong> e <strong>PCAP</strong>.
+          Sem limite de tamanho. Suporta <strong>ZIP/7z/RAR com senha</strong>, <strong>E-mails .EML/.MSG</strong>, <strong>PE/DLL/.SYS/.NET/AutoIt</strong>, <strong>ELF</strong>, <strong>Office VBA/XLM &amp; PDF</strong>, <strong>APK</strong> e <strong>Relatórios JSON Externos</strong>.
         </div>
         <div class="progress-bar" id="upload-progress-wrap" style="display:none; margin-top:10px; height:8px;">
           <div class="progress-fill" id="upload-progress-bar" style="width:0%"></div>
         </div>
       </label>
 
+      <div style="display:flex; flex-direction:column; gap:7px; background:rgba(18,32,51,0.55); padding:11px; border-radius:9px; border:1px solid var(--border);">
+        <input type="text" id="archive-password-input" placeholder="🔑 Senha opcional p/ ZIP/7z/RAR (auto-testa infected, malware...)" style="font-size:11.5px; padding:7px 9px;" />
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="url-detonate-input" placeholder="🌐 https://url-suspeita.exemplo/login" style="flex:1; font-size:11.5px; padding:7px 9px;" />
+          <button class="btn btn-primary btn-sm" onclick="submitUrlDetonation()">Detonar URL</button>
+        </div>
+      </div>
+
       <div class="demo-bar">
         <div class="section-label">Detonação Rápida de Teste (1-Clique)</div>
-        <button class="btn" onclick="submitDemo('suspicious_beacon_py')">🐍 Detonar Simulador C2 Beacon (.py)</button>
-        <button class="btn" onclick="submitDemo('linux_elf_binary')">🐧 Detonar Binário Nativo Linux (.elf)</button>
+        <button class="btn" onclick="submitDemo('suspicious_beacon_py')">🐍 Detonar Simulador C2 Beacon + Base64 (.py)</button>
+        <button class="btn" onclick="submitDemo('linux_elf_binary')">🐧 Detonar Binário Nativo Linux + Call Graph (.elf)</button>
         <button class="btn" onclick="submitDemo('installer_dropper')">🐚 Detonar Instalador Dropper (.sh)</button>
       </div>
 
       <div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <div class="section-label" style="margin-bottom:0;">Histórico de Sessões & Detonações</div>
-          <button class="btn btn-danger" style="padding:4px 9px; font-size:11px;" onclick="clearAllSubmissions()" title="Excluir todas as análises e liberar espaço em disco">🧹 Limpar Tudo</button>
+          <button class="btn btn-danger btn-sm" onclick="clearAllSubmissions()" title="Excluir todas as análises e liberar espaço em disco">🧹 Limpar Tudo</button>
         </div>
         <div class="task-list" id="task-list"></div>
       </div>
@@ -478,43 +517,57 @@
     <!-- RIGHT MAIN ARENA -->
     <main class="main-arena" id="main-arena">
       <div class="arena-grid">
-        <!-- VIDEO PLAYER PANEL -->
+        <!-- VIDEO & LIVE INTERACTIVE X11 REMOTE CONTROL PANEL -->
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">🎥 Gravação em Vídeo da Sessão de Instalação & Execução (X11 / Sandbox)</div>
-            <div id="video-download-slot"></div>
+            <div class="panel-title" id="video-panel-title">🎥 Sessão Visual Interativa (Live X11 Remote Control & Vídeo MP4)</div>
+            <div id="video-download-slot" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
           </div>
           <div class="video-box" id="video-container">
             <div style="color:var(--muted); text-align:center; padding:20px;">
-              Selecione uma submissão à esquerda ou envie um arquivo para assistir à gravação em vídeo (.mp4) da detonação.
+              Selecione uma submissão à esquerda ou envie um arquivo/URL para interagir ao vivo e assistir à gravação (.mp4).
             </div>
+          </div>
+          <div id="live-interact-toolbar" style="display:none; margin-top:8px; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span style="font-size:11.5px; color:#34d399; font-weight:700;">🖱️ Clique na tela acima para interagir ao vivo no Xvfb |</span>
+            <input type="text" id="live-type-input" placeholder="Digitar texto na janela ativa..." style="flex:1; min-width:160px; padding:5px 8px; font-size:11.8px;" />
+            <button class="btn btn-sm" onclick="sendLiveText()">⌨️ Enviar Texto</button>
+            <button class="btn btn-sm" onclick="sendLiveKey('Return')">⏎ Enter</button>
+            <button class="btn btn-sm" onclick="sendLiveKey('Tab')">⇥ Tab</button>
+            <button class="btn btn-sm" onclick="sendLiveKey('Escape')">⎋ Esc</button>
           </div>
         </div>
 
-        <!-- ARTIFACT IDENTITY & VERDICT PANEL -->
+        <!-- ARTIFACT IDENTITY, VERDICT, SIMILARITY & EXPORTS PANEL -->
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">🛡️ Veredito, Hashes Criptográficos & Telemetria REA</div>
-            <div id="export-buttons-slot" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+            <div class="panel-title">🛡️ Veredito, Hashes, Similaridade & Exportação SOC</div>
+            <div id="reanalyze-slot"></div>
           </div>
 
           <div class="score-dial">
-            <div class="score-number" id="det-score">--</div>
-            <div>
-              <div style="font-weight:800; font-size:15px;" id="det-verdict">Selecione uma análise</div>
-              <div style="font-size:12px; color:var(--muted); margin-top:3px;" id="det-stage">Aguardando seleção de artefato...</div>
+            <div class="score-left">
+              <div class="score-number" id="det-score">--</div>
+              <div>
+                <div style="font-weight:800; font-size:15px;" id="det-verdict">Selecione uma análise</div>
+                <div style="font-size:11.8px; color:var(--muted); margin-top:2px;" id="det-stage">Aguardando seleção de artefato...</div>
+                <div id="det-badges-row"></div>
+              </div>
             </div>
           </div>
 
+          <div id="export-buttons-slot" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;"></div>
+
           <table class="meta-table">
             <tr><td>Arquivo</td><td id="det-filename">-</td></tr>
-            <tr><td>SO Alvo Detectado</td><td id="det-os">-</td></tr>
-            <tr><td>Família / Formato</td><td id="det-family">-</td></tr>
+            <tr><td>SO / Família</td><td id="det-os-family">-</td></tr>
             <tr><td>Cabeçalho Magic</td><td class="mono" id="det-magic">-</td></tr>
             <tr><td>Tamanho / Entropia</td><td id="det-entropy">-</td></tr>
-            <tr><td>MD5</td><td class="mono" id="det-md5">-</td></tr>
-            <tr><td>SHA-1</td><td class="mono" id="det-sha1">-</td></tr>
             <tr><td>SHA-256</td><td class="mono" id="det-sha256">-</td></tr>
+            <tr><td>MD5 / imphash</td><td class="mono" id="det-md5-imp">-</td></tr>
+            <tr><td>Fuzzy ssdeep</td><td class="mono" id="det-ssdeep">-</td></tr>
+            <tr><td>LSH TLSH</td><td class="mono" id="det-tlsh">-</td></tr>
+            <tr><td>Variantes BSim/TLSH</td><td id="det-correlated">-</td></tr>
           </table>
         </div>
       </div>
@@ -522,24 +575,154 @@
       <!-- DETAILED ANALYSIS TABS -->
       <div class="panel">
         <div class="subtabs">
-          <div class="subtab active" onclick="switchArenaTab('ai', this)">🤖 Relatório Forense IA (Auto-Gerado)</div>
-          <div class="subtab" onclick="switchArenaTab('rea', this)">🔬 Evidências Estáticas REA (v6.7.0)</div>
-          <div class="subtab" onclick="switchArenaTab('dynamic', this)">⚡ Comportamento Dinâmico & Syscalls</div>
-          <div class="subtab" onclick="switchArenaTab('iocs', this)">🌐 IOCs, Capacidades API & MITRE ATT&CK</div>
+          <div class="subtab active" onclick="switchArenaTab('ai', this)">🤖 Relatório IA & Notas</div>
+          <div class="subtab" onclick="switchArenaTab('tartarus', this)">🧠 Inteligência Tartarus</div>
+          <div class="subtab" onclick="switchArenaTab('proctree', this)">🌳 Process Tree & Timeline (Vídeo)</div>
+          <div class="subtab" onclick="switchArenaTab('fakenet', this)">🦈 Rede FakeNet, PCAP, E-mail & Dropped</div>
+          <div class="subtab" onclick="switchArenaTab('callgraph', this)">🕸️ Call Graph & Funções</div>
+          <div class="subtab" onclick="switchArenaTab('sections', this)">🧱 Seções (W+X) & Hex</div>
+          <div class="subtab" id="subtab-diff-btn" onclick="switchArenaTab('diff', this)">⚖️ Comparar (Diff)</div>
+          <div class="subtab" onclick="switchArenaTab('static', this)">🔬 Inspeção Estática</div>
+          <div class="subtab" onclick="switchArenaTab('dynamic', this)">⚡ Syscalls</div>
+          <div class="subtab" onclick="switchArenaTab('iocs', this)">🌐 IOCs & MITRE</div>
         </div>
 
+        <!-- TAB 1: AI REPORT + ANALYST TRIAGE FEEDBACK -->
         <div id="arena-tab-ai" class="arena-pane">
-          <div class="report-box" id="ai-report-content">O relatório completo analisado por Inteligência Artificial aparecerá aqui assim que a detonação terminar.</div>
+          <div class="report-box" id="ai-report-content">O relatório completo Evidence-First analisado por Inteligência Artificial aparecerá aqui assim que a detonação terminar.</div>
+          <div class="triage-bar">
+            <select id="analyst-note-cat" style="width:155px;">
+              <option value="hypothesis">Hipótese do Analista</option>
+              <option value="ioc">Nota de IOC / C2</option>
+              <option value="conclusion">Conclusão Manual</option>
+            </select>
+            <input type="text" id="analyst-note-input" placeholder="Adicionar nota forense ou instrução para refinar o parecer da IA..." style="flex:1; min-width:220px;" />
+            <button class="btn btn-sm" onclick="submitAnalystNote(false)">💾 Salvar Nota</button>
+            <button class="btn btn-purple btn-sm" onclick="submitAnalystNote(true)">✨ Salvar & Regenerar IA + PDF</button>
+          </div>
+          <div id="analyst-notes-list" style="margin-top:8px; font-size:12px; color:var(--muted);"></div>
         </div>
 
-        <div id="arena-tab-rea" class="arena-pane" style="display:none;">
-          <div class="report-box mono" id="rea-static-content">Nenhum dado estático carregado.</div>
+        <!-- TAB 2: TARTARUS DEEP INTELLIGENCE -->
+        <div id="arena-tab-tartarus" class="arena-pane" style="display:none;">
+          <div class="tartarus-cards-grid" id="tartarus-cards-container">
+            <div class="subcard"><h4>Aguardando dados Tartarus...</h4></div>
+          </div>
         </div>
 
+        <!-- TAB 3: CYTOSCAPE CALL GRAPH & FUNCTION EXPLORER -->
+        <div id="arena-tab-callgraph" class="arena-pane" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <div style="font-size:12.5px; color:var(--muted);">
+              Clique nos nós para inspecionar endereço/complexidade; use os botões <strong>FLAG / SUS / CLN</strong> na tabela abaixo para alimentar o parecer da IA.
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-sm" onclick="relayoutCallGraph('dagre')">Hierárquico (Dagre)</button>
+              <button class="btn btn-sm" onclick="relayoutCallGraph('breadthfirst')">Breadthfirst</button>
+              <button class="btn btn-sm" onclick="relayoutCallGraph('cose')">Força (CoSE)</button>
+              <button class="btn btn-sm" onclick="if(cyInstance) cyInstance.fit()">🔍 Ajustar Zoom</button>
+            </div>
+          </div>
+          <div id="cy-callgraph"></div>
+          <div id="cy-node-inspector" class="mono" style="margin-bottom:12px; font-size:12px; color:#bae6fd;"></div>
+          <div style="max-height:320px; overflow-y:auto; border:1px solid var(--border); border-radius:9px;">
+            <table class="data-tbl" id="functions-table">
+              <thead>
+                <tr>
+                  <th>Endereço</th>
+                  <th>Função / Símbolo</th>
+                  <th>Tamanho</th>
+                  <th>Blocos / CC</th>
+                  <th>Score</th>
+                  <th>Status</th>
+                  <th>Triagem Analista</th>
+                </tr>
+              </thead>
+              <tbody id="functions-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 4: SECTIONS (W+X & ENTROPY HEATMAP) + PAGINATED 4KB HEX VIEWER -->
+        <div id="arena-tab-sections" class="arena-pane" style="display:none;">
+          <div style="margin-bottom:14px;">
+            <div class="section-label">Mapa de Seções PE/ELF, Anomalias W+X & Heatmap de Entropia (Clique para abrir no Hex Viewer)</div>
+            <div style="max-height:240px; overflow-y:auto; border:1px solid var(--border); border-radius:9px;">
+              <table class="data-tbl">
+                <thead>
+                  <tr>
+                    <th>Seção</th>
+                    <th>Offset Arquivo</th>
+                    <th>Virtual Addr</th>
+                    <th>Tamanho Bruto</th>
+                    <th>Permissões</th>
+                    <th>Entropia (0–8)</th>
+                    <th>Anomalias</th>
+                  </tr>
+                </thead>
+                <tbody id="sections-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+              <div class="section-label" style="margin-bottom:0;">Hex Viewer Paginado Sob Demanda (4 KB por página)</div>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <input type="text" id="hex-offset-input" placeholder="Offset (ex: 0x400 ou 0)" style="width:155px; padding:5px 8px; font-size:12px;" />
+                <button class="btn btn-sm" onclick="jumpHexOffset()">Ir para Offset</button>
+                <button class="btn btn-sm" id="hex-prev-btn" onclick="pageHex(-4096)">◀ -4 KB</button>
+                <button class="btn btn-sm" id="hex-next-btn" onclick="pageHex(4096)">+4 KB ▶</button>
+              </div>
+            </div>
+            <div class="report-box mono" id="hex-viewer-box" style="max-height:380px; font-size:11.5px;">Selecione uma submissão para inspecionar os bytes do arquivo.</div>
+          </div>
+        </div>
+
+        <!-- TAB: PROCESS TREE & VIDEO-SYNCHRONIZED TIMELINE -->
+        <div id="arena-tab-proctree" class="arena-pane" style="display:none;">
+          <div class="tartarus-cards-grid">
+            <div class="subcard" style="max-height:480px;">
+              <h4>🌳 Árvore Hierárquica de Processos (PID → PPID)</h4>
+              <div id="proctree-container" style="font-size:12px;">Aguardando telemetria de processos...</div>
+            </div>
+            <div class="subcard" style="max-height:480px;">
+              <h4>⏱️ Linha do Tempo Sincronizada (Clique para saltar no Vídeo MP4)</h4>
+              <div id="timeline-container" style="font-size:12px;">Aguardando eventos sincronizados...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: FAKENET-NG PCAP, DROPPED FILES, EMAIL/URL/ARCHIVE INTAKE & HASH-ONLY TI -->
+        <div id="arena-tab-fakenet" class="arena-pane" style="display:none;">
+          <div class="tartarus-cards-grid" id="fakenet-cards-container">
+            <div class="subcard"><h4>Aguardando dados de rede FakeNet, PCAP e arquivos dropados...</h4></div>
+          </div>
+        </div>
+
+        <!-- TAB: SIDE-BY-SIDE SUBMISSION DIFF COMPARATOR -->
+        <div id="arena-tab-diff" class="arena-pane" style="display:none;">
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px; background:#09131f; padding:12px; border-radius:9px; border:1px solid var(--border);">
+            <span style="font-size:12px; font-weight:700; color:var(--accent);">Amostra Base (A):</span>
+            <select id="diff-select-a" style="min-width:220px;"></select>
+            <span style="font-size:12px; font-weight:700; color:var(--accent);">Comparar com (B):</span>
+            <select id="diff-select-b" style="min-width:220px;"></select>
+            <button class="btn btn-primary btn-sm" onclick="runSubmissionsDiff()">⚖️ Executar Comparação (BinDiff & IOC Delta)</button>
+          </div>
+          <div class="report-box mono" id="diff-result-box">Selecione duas submissões concluídas acima e clique em Executar Comparação.</div>
+        </div>
+
+        <!-- TAB 5: STATIC RECONSTRUCTION -->
+        <div id="arena-tab-static" class="arena-pane" style="display:none;">
+          <div class="report-box mono" id="static-inspector-content">Nenhum dado estático carregado.</div>
+        </div>
+
+        <!-- TAB 6: DYNAMIC & SYSCALLS -->
         <div id="arena-tab-dynamic" class="arena-pane" style="display:none;">
           <div class="report-box mono" id="dynamic-trace-content">Nenhum log de execução dinâmica carregado.</div>
         </div>
 
+        <!-- TAB 7: IOCS & MITRE -->
         <div id="arena-tab-iocs" class="arena-pane" style="display:none;">
           <div class="report-box mono" id="iocs-content">Nenhum IOC carregado.</div>
         </div>
@@ -577,6 +760,40 @@
         <label>Duração da Gravação de Vídeo por Detonação (Segundos)</label>
         <input type="number" id="cfg-duration" value="11" min="5" max="120" />
       </div>
+      <hr style="border:0; border-top:1px solid var(--border);" />
+      <div style="font-size:13px; font-weight:800; color:var(--accent);">🌐 Threat Intelligence Externa (Hash-Only), ThreatLocker-ZT & Alertas SOC</div>
+      <div class="form-group">
+        <label>Consulta Hash-Only (MalwareBazaar / ThreatFox / URLhaus / VT — Nunca envia o arquivo!)</label>
+        <select id="cfg-ext-ti">
+          <option value="1">Ativado (Recomendado — Privacidade 100% Hash-Only)</option>
+          <option value="0">Desativado (Modo 100% Air-Gapped Offline)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>VirusTotal v3 API Key (Opcional — apenas consulta SHA-256)</label>
+        <input type="password" id="cfg-vt-key" placeholder="Opcional..." />
+      </div>
+      <div class="form-group">
+        <label>ThreatLocker Zero Trust Control Plane URL & Auto-Bloqueio (Score &ge; 70)</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="cfg-tl-url" value="http://127.0.0.1:9443" style="flex:1;" />
+          <select id="cfg-tl-auto" style="width:175px;">
+            <option value="0">Bloqueio Manual (1-Clique)</option>
+            <option value="1">Auto-Bloquear Maliciosos</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Telegram Bot Token & Chat ID (Envia Alerta + PDF Forense Automaticamente)</label>
+        <div style="display:flex; gap:8px;">
+          <input type="password" id="cfg-tg-token" placeholder="Bot Token (123456:ABC...)" style="flex:1;" />
+          <input type="text" id="cfg-tg-chat" placeholder="Chat ID" style="width:140px;" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>SOC / SIEM Webhook URL (POST JSON ao concluir análise)</label>
+        <input type="text" id="cfg-webhook" placeholder="https://..." />
+      </div>
       <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:6px;">
         <button class="btn" onclick="closeSettingsModal()">Cancelar</button>
         <button class="btn btn-primary" onclick="saveSettings()">Salvar Configuração</button>
@@ -587,6 +804,21 @@
   <script>
     let currentTaskId = null;
     let lastCompletedLoaded = null;
+    let currentReportCache = null;
+    let currentHexOffset = 0;
+    let cyInstance = null;
+    let activeTab = 'ai';
+    let sseSource = null;
+    let allSubmissionsCache = [];
+    let liveFrameTimer = null;
+
+    function escHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
     // Drag and Drop support
     const dz = document.getElementById('dropzone');
@@ -601,10 +833,13 @@
     function uploadSingleFileRaw(file, index, total) {
       return new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
-        const safeName = encodeURIComponent(file.name || 'documento.pdf');
-        xhr.open('POST', `/api/submit-raw?filename=${safeName}`, true);
+        const safeName = encodeURIComponent(file.name || 'artefato.bin');
+        const archPw = encodeURIComponent((document.getElementById('archive-password-input').value || '').trim());
+        const pwQuery = archPw ? `&password=${archPw}` : '';
+        xhr.open('POST', `/api/submit-raw?filename=${safeName}${pwQuery}`, true);
         xhr.setRequestHeader('Content-Type', 'application/octet-stream');
         xhr.setRequestHeader('X-File-Name', safeName);
+        if (archPw) xhr.setRequestHeader('X-Archive-Password', archPw);
 
         const titleEl = document.getElementById('dropzone-status-title');
         const subEl = document.getElementById('dropzone-status-sub');
@@ -623,16 +858,12 @@
 
         xhr.onload = () => {
           if (xhr.status >= 200 && xhr.status < 300) {
-            try {
-              resolve(JSON.parse(xhr.responseText));
-            } catch (e) {
-              reject(new Error('Resposta inválida do servidor'));
-            }
+            try { resolve(JSON.parse(xhr.responseText)); }
+            catch (e) { reject(new Error('Resposta inválida do servidor')); }
           } else {
             reject(new Error(`HTTP ${xhr.status}: ${xhr.responseText}`));
           }
         };
-
         xhr.onerror = () => reject(new Error('Falha de rede durante o upload'));
         xhr.send(file);
       });
@@ -654,7 +885,7 @@
             firstTaskId = data.tasks[0].task_id;
           }
         }
-        titleEl.textContent = '✅ Upload concluído! Iniciando detonação REA...';
+        titleEl.textContent = '✅ Upload concluído! Pipeline HeavyScan Tartarus em execução...';
         barEl.style.width = '100%';
         if (firstTaskId) {
           currentTaskId = firstTaskId;
@@ -663,13 +894,33 @@
         }
         setTimeout(() => {
           wrapEl.style.display = 'none';
-          titleEl.textContent = 'Toque ou Arraste para Detonar Arquivos';
+          titleEl.textContent = 'Toque ou Arraste para Detonar Artefatos';
         }, 3000);
       } catch (err) {
         titleEl.textContent = '❌ Erro ao enviar: ' + err.message;
         subEl.textContent = 'Toque novamente para tentar reenviar.';
       } finally {
         document.getElementById('file-input').value = '';
+      }
+    }
+
+    async function submitUrlDetonation() {
+      const inp = document.getElementById('url-detonate-input');
+      const urlVal = (inp.value || '').trim();
+      if (!urlVal) return;
+      const res = await fetch('/api/submit-url', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ url: urlVal })
+      });
+      const data = await res.json();
+      if (data.task_id) {
+        inp.value = '';
+        currentTaskId = data.task_id;
+        lastCompletedLoaded = null;
+        loadSubmissions();
+      } else if (data.error) {
+        alert(data.error);
       }
     }
 
@@ -687,12 +938,11 @@
       }
     }
 
-    async function loadSubmissions() {
-      const res = await fetch('/api/submissions');
-      const data = await res.json();
+    function renderSubmissionsList(submissions) {
+      allSubmissionsCache = submissions || [];
+      populateDiffDropdowns();
       const list = document.getElementById('task-list');
-
-      if (!data.submissions.length) {
+      if (!submissions || !submissions.length) {
         currentTaskId = null;
         lastCompletedLoaded = null;
         list.innerHTML = `<div style="color:var(--muted); font-size:12px; text-align:center; padding:18px 8px; border:1px dashed var(--border); border-radius:9px;">Nenhuma análise armazenada no servidor.</div>`;
@@ -700,29 +950,29 @@
         return;
       }
 
-      if (!currentTaskId || !data.submissions.some(s => s.task_id === currentTaskId)) {
-        currentTaskId = data.submissions[0].task_id;
+      if (!currentTaskId || !submissions.some(s => s.task_id === currentTaskId)) {
+        currentTaskId = submissions[0].task_id;
         lastCompletedLoaded = null;
       }
 
-      list.innerHTML = data.submissions.map(s => {
-        const vClass = s.verdict.startsWith('MALICIOUS') ? 'MALICIOUS' :
-                       s.verdict.startsWith('SUSPICIOUS') ? 'SUSPICIOUS' :
-                       s.verdict.startsWith('CLEAN') ? 'CLEAN' : 'ANALYZING';
+      list.innerHTML = submissions.map(s => {
+        const vClass = (s.verdict || '').startsWith('MALICIOUS') ? 'MALICIOUS' :
+                       (s.verdict || '').startsWith('SUSPICIOUS') ? 'SUSPICIOUS' :
+                       (s.verdict || '').startsWith('CLEAN') ? 'CLEAN' : 'ANALYZING';
         const safeFn = (s.filename || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
         return `
           <div class="task-card ${s.task_id === currentTaskId ? 'active' : ''}" onclick="selectTask('${s.task_id}')">
             <div class="task-top">
-              <div class="task-name">${s.filename}</div>
+              <div class="task-name">${escHtml(s.filename)}</div>
               <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
-                <span class="verdict-pill verdict-${vClass}">${s.verdict}</span>
-                <button class="btn-icon-del" title="Excluir análise e apagar todos os arquivos do servidor" onclick="event.stopPropagation(); deleteSubmission('${s.task_id}', '${safeFn}')">🗑️</button>
+                <span class="verdict-pill verdict-${vClass}">${escHtml(s.verdict)}</span>
+                <button class="btn-icon-del" title="Excluir análise" onclick="event.stopPropagation(); deleteSubmission('${s.task_id}', '${safeFn}')">🗑️</button>
               </div>
             </div>
-            <div style="font-size:11.5px; color:var(--muted);">
-              ${s.target_os || 'Detectando SO...'} • Score: <strong>${s.threat_score}/100</strong>
+            <div style="font-size:11.3px; color:var(--muted);">
+              ${escHtml(s.artifact_family || s.target_os || 'Detectando...')} • Score: <strong>${s.threat_score}/100</strong>
             </div>
-            <div style="font-size:11px; color:var(--accent); margin-top:3px;">${s.stage} (${s.progress}%)</div>
+            <div style="font-size:11px; color:var(--accent); margin-top:3px;">${escHtml(s.stage)} (${s.progress}%)</div>
             <div class="progress-bar"><div class="progress-fill" style="width:${s.progress}%"></div></div>
           </div>
         `;
@@ -733,64 +983,88 @@
       }
     }
 
+    async function loadSubmissions() {
+      try {
+        const res = await fetch('/api/submissions');
+        const data = await res.json();
+        renderSubmissionsList(data.submissions || []);
+      } catch (e) {}
+    }
+
+    function connectSSE() {
+      if (!window.EventSource) return;
+      const pill = document.getElementById('sse-indicator');
+      sseSource = new EventSource('/api/events');
+      sseSource.onopen = () => {
+        pill.className = 'sse-pill';
+        pill.textContent = '🟢 SSE Tempo Real';
+      };
+      sseSource.onmessage = (ev) => {
+        try {
+          const data = JSON.parse(ev.data);
+          if (data.submissions) renderSubmissionsList(data.submissions);
+        } catch (e) {}
+      };
+      sseSource.onerror = () => {
+        pill.className = 'sse-pill offline';
+        pill.textContent = '🟡 Reconectando SSE...';
+      };
+    }
+
     function resetArenaView() {
+      currentReportCache = null;
       document.getElementById('det-score').textContent = '--';
       document.getElementById('det-verdict').textContent = 'Selecione uma análise';
       document.getElementById('det-stage').textContent = 'Aguardando seleção de artefato...';
+      document.getElementById('det-badges-row').innerHTML = '';
       document.getElementById('det-filename').textContent = '-';
-      document.getElementById('det-os').textContent = '-';
-      document.getElementById('det-family').textContent = '-';
+      document.getElementById('det-os-family').textContent = '-';
       document.getElementById('det-magic').textContent = '-';
       document.getElementById('det-entropy').textContent = '-';
-      document.getElementById('det-md5').textContent = '-';
-      document.getElementById('det-sha1').textContent = '-';
       document.getElementById('det-sha256').textContent = '-';
+      document.getElementById('det-md5-imp').textContent = '-';
+      document.getElementById('det-ssdeep').textContent = '-';
+      document.getElementById('det-tlsh').textContent = '-';
+      document.getElementById('det-correlated').textContent = '-';
       document.getElementById('export-buttons-slot').innerHTML = '';
+      document.getElementById('reanalyze-slot').innerHTML = '';
       document.getElementById('video-download-slot').innerHTML = '';
       document.getElementById('video-container').innerHTML = `
         <div style="color:var(--muted); text-align:center; padding:20px;">
           Selecione uma submissão à esquerda ou envie um arquivo para assistir à gravação em vídeo (.mp4) da detonação.
         </div>
       `;
-      document.getElementById('ai-report-content').textContent = 'O relatório completo analisado por Inteligência Artificial aparecerá aqui assim que a detonação terminar.';
-      document.getElementById('rea-static-content').textContent = 'Nenhum dado estático carregado.';
-      document.getElementById('dynamic-trace-content').textContent = 'Nenhum log de execução dinâmica carregado.';
-      document.getElementById('iocs-content').textContent = 'Nenhum IOC carregado.';
+    }
+
+    async function forceReanalyze(taskId) {
+      lastCompletedLoaded = null;
+      await fetch(`/api/submission/${encodeURIComponent(taskId)}/reanalyze`, { method: 'POST' });
+      loadSubmissions();
     }
 
     async function deleteSubmission(taskId, filename) {
-      if (!confirm(`Tem certeza que deseja excluir a análise "${filename || taskId}"?\n\nTodos os arquivos desta análise (artefato enviado, vídeo MP4, capturas, logs e relatório PDF) serão removidos permanentemente do servidor.`)) {
-        return;
-      }
+      if (!confirm(`Excluir permanentemente a análise "${filename || taskId}" e todos os seus arquivos?`)) return;
       const res = await fetch(`/api/submission/${encodeURIComponent(taskId)}`, { method: 'DELETE' });
       if (res.ok) {
-        if (currentTaskId === taskId) {
-          currentTaskId = null;
-          lastCompletedLoaded = null;
-        }
+        if (currentTaskId === taskId) { currentTaskId = null; lastCompletedLoaded = null; }
         await loadSubmissions();
-      } else {
-        alert('Erro ao excluir a análise.');
       }
     }
 
     async function clearAllSubmissions() {
-      if (!confirm('Tem certeza que deseja excluir TODAS as análises do histórico?\n\nIsso apagará permanentemente todos os vídeos, relatórios PDF, JSONs e artefatos armazenados no servidor.')) {
-        return;
-      }
+      if (!confirm('Excluir TODAS as análises do histórico e liberar o espaço em disco?')) return;
       const res = await fetch('/api/submissions', { method: 'DELETE' });
       if (res.ok) {
         currentTaskId = null;
         lastCompletedLoaded = null;
         await loadSubmissions();
-      } else {
-        alert('Erro ao limpar histórico de análises.');
       }
     }
 
     function selectTask(taskId) {
       currentTaskId = taskId;
       lastCompletedLoaded = null;
+      currentHexOffset = 0;
       loadSubmissions();
     }
 
@@ -805,67 +1079,657 @@
       document.getElementById('det-verdict').textContent = sub.verdict;
       document.getElementById('det-stage').textContent = sub.stage;
       document.getElementById('det-filename').textContent = sub.filename;
-      document.getElementById('det-os').textContent = sub.target_os || '-';
-      document.getElementById('det-family').textContent = sub.artifact_family || '-';
+      document.getElementById('det-os-family').textContent = `${sub.target_os || '-'} • ${sub.artifact_family || '-'}`;
 
       const safeSubFn = (sub.filename || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      // Handle Live Interactive X11 Remote View while running!
+      if (sub.interactive_live && sub.status === 'running') {
+        startLiveInteractiveScreen(taskId);
+      } else {
+        stopLiveInteractiveScreen();
+      }
+
       if (!rep) {
         document.getElementById('export-buttons-slot').innerHTML = `
-          <button class="btn btn-danger" onclick="deleteSubmission('${taskId}', '${safeSubFn}')">🗑️ Excluir Análise</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteSubmission('${taskId}', '${safeSubFn}')">🗑️ Excluir</button>
         `;
         return;
       }
 
-      // Avoid reloading the <video> tag repeatedly once completed
       if (lastCompletedLoaded === taskId && sub.status === 'completed') return;
       if (sub.status === 'completed') lastCompletedLoaded = taskId;
+      currentReportCache = rep;
 
-      document.getElementById('det-magic').textContent = rep.file_meta.magic_description;
-      document.getElementById('det-entropy').textContent = `${rep.hashes.size_bytes} bytes | Entropia: ${rep.hashes.entropy} bits/byte`;
-      document.getElementById('det-md5').textContent = rep.hashes.md5;
-      document.getElementById('det-sha1').textContent = rep.hashes.sha1;
-      document.getElementById('det-sha256').textContent = rep.hashes.sha256;
+      const ark = rep.tartarus_analysis || {};
+      const sim = ark.similarity || {};
+      const fam = (ark.family_attribution || {}).attributed_family;
+      const unp = ark.unpacking || {};
 
-      // Export, Download & Delete Buttons
+      // Badges row (Family, Packer, Cache Hit)
+      let badgesHtml = '';
+      if (fam) badgesHtml += `<span class="badge-tag badge-family">🦠 Família: ${escHtml(fam)}</span>`;
+      if (unp.packer_detected) badgesHtml += `<span class="badge-tag badge-packer">📦 Packer: ${escHtml(unp.packer_detected)} ${unp.unpacked_success ? '(Desempacotado!)' : ''}</span>`;
+      if (ark.cache_hit) badgesHtml += `<span class="badge-tag badge-cache">⚡ Cache SHA-256 (&lt;10ms)</span>`;
+      document.getElementById('det-badges-row').innerHTML = badgesHtml;
+
+      document.getElementById('reanalyze-slot').innerHTML = `
+        <button class="btn btn-sm" onclick="forceReanalyze('${taskId}')" title="Executar novamente ignorando cache SHA-256">🔄 Forçar Reanálise</button>
+      `;
+
+      document.getElementById('det-magic').textContent = rep.file_meta.magic_description || '-';
+      const regEnt = (ark.integrity || {}).region_entropy;
+      const entExtra = regEnt ? ` (Início: ${regEnt.head} | Fim: ${regEnt.tail})` : '';
+      document.getElementById('det-entropy').textContent = `${rep.hashes.size_bytes.toLocaleString()} B | Entropia: ${rep.hashes.entropy}${entExtra}`;
+      document.getElementById('det-sha256').textContent = rep.hashes.sha256 || '-';
+      document.getElementById('det-md5-imp').textContent = `MD5: ${rep.hashes.md5 || '-'} | imphash: ${sim.imphash || 'N/A'}`;
+      document.getElementById('det-ssdeep').textContent = sim.ssdeep || 'N/A';
+      document.getElementById('det-tlsh').textContent = sim.tlsh || 'N/A';
+
+      const corr = ark.correlated_submissions || [];
+      if (corr.length) {
+        document.getElementById('det-correlated').innerHTML = corr.map(c =>
+          `<a href="#" onclick="event.preventDefault(); selectTask('${c.matched_task_id}')" style="color:var(--accent); text-decoration:underline; margin-right:8px;">${escHtml(c.matched_filename)} (${c.similarity_pct}%)</a>`
+        ).join(' ');
+      } else {
+        document.getElementById('det-correlated').textContent = 'Nenhuma variante anterior correlacionada';
+      }
+
+      // Full Export, PCAP, ThreatLocker-ZT & SOC Toolbar
+      const hasPcap = rep.dynamic && rep.dynamic.has_pcap;
       document.getElementById('export-buttons-slot').innerHTML = `
-        ${sub.has_pdf ? `<a class="btn btn-primary" href="/api/submission/${taskId}/pdf">📄 Baixar PDF Forense</a>` : ''}
-        <a class="btn" href="/api/submission/${taskId}/markdown">📝 Baixar Relatório (.md)</a>
-        <a class="btn" href="/api/submission/${taskId}/json">📦 Evidence JSON (REA)</a>
-        <button class="btn btn-danger" onclick="deleteSubmission('${taskId}', '${safeSubFn}')">🗑️ Excluir Análise</button>
+        ${sub.has_pdf ? `<a class="btn btn-primary btn-sm" href="/api/submission/${taskId}/pdf">📄 PDF Forense</a>` : ''}
+        ${hasPcap ? `<a class="btn btn-success btn-sm" href="/api/submission/${taskId}/pcap">🦈 PCAP (FakeNet)</a>` : ''}
+        <button class="btn btn-danger btn-sm" onclick="enforceThreatLocker('${taskId}', 'blocked')" title="Bloquear hash SHA-256 no ThreatLocker Zero Trust">🛑 Bloquear ZT</button>
+        <button class="btn btn-success btn-sm" onclick="enforceThreatLocker('${taskId}', 'allowed')" title="Homologar hash SHA-256 no ThreatLocker Zero Trust">✅ Allow ZT</button>
+        <button class="btn btn-sm" onclick="triggerSocNotify('${taskId}')" title="Enviar alerta e PDF ao Telegram / Webhook">📨 Notificar SOC</button>
+        <a class="btn btn-purple btn-sm" href="/api/submission/${taskId}/stix">🕸️ STIX 2.1</a>
+        <a class="btn btn-purple btn-sm" href="/api/submission/${taskId}/navigator">🎯 Navigator</a>
+        <a class="btn btn-purple btn-sm" href="/api/submission/${taskId}/sigma">🛡️ Sigma</a>
+        <a class="btn btn-purple btn-sm" href="/api/submission/${taskId}/yara">🧬 YARA</a>
+        <a class="btn btn-sm" href="/api/submission/${taskId}/unified">🔄 Unified JSON</a>
+        <a class="btn btn-sm" href="/api/submission/${taskId}/markdown">📝 .MD</a>
+        <a class="btn btn-sm" href="/api/submission/${taskId}/json">📦 Tartarus JSON</a>
+        <button class="btn btn-danger btn-sm" onclick="deleteSubmission('${taskId}', '${safeSubFn}')">🗑️</button>
       `;
 
       if (sub.has_video) {
+        stopLiveInteractiveScreen();
         document.getElementById('video-download-slot').innerHTML = `
-          <a class="btn btn-success" href="/api/submission/${taskId}/video?download=1">⬇ Salvar Vídeo (.mp4)</a>
+          <a class="btn btn-success btn-sm" href="/api/submission/${taskId}/video?download=1">⬇ Salvar Vídeo (.mp4)</a>
         `;
         document.getElementById('video-container').innerHTML = `
-          <video controls autoplay muted loop playsinline poster="/api/submission/${taskId}/screenshot">
+          <video id="detonation-video-player" controls autoplay muted loop playsinline poster="/api/submission/${taskId}/screenshot">
             <source src="/api/submission/${taskId}/video" type="video/mp4" />
           </video>
         `;
+      } else if (!sub.interactive_live) {
+        document.getElementById('video-download-slot').innerHTML = '';
+        document.getElementById('video-container').innerHTML = `
+          <div style="color:var(--muted); text-align:center; padding:20px;">Sessão sem captura de vídeo X11 (Relatório JSON externo importado ou em fila).</div>
+        `;
       }
 
+      // Tab 1: AI Report & Notes
       document.getElementById('ai-report-content').textContent =
         (rep.ai_report && rep.ai_report.markdown) ? rep.ai_report.markdown : 'Gerando relatório IA...';
+      renderAnalystNotes(rep.analyst_notes || []);
 
-      document.getElementById('rea-static-content').textContent =
-        JSON.stringify(rep.rea_static, null, 2);
+      // Tab 2: Tartarus Intelligence Cards
+      renderTartarusCards(ark);
 
+      // Tab 3: Functions & Call Graph
+      renderFunctionsTable(ark, rep.function_triage || {});
+      if (activeTab === 'callgraph') renderCytoscapeGraph(ark);
+
+      // Tab 4: Sections W+X & Hex Viewer
+      renderSectionsTable(ark);
+      loadHexChunk(currentHexOffset);
+
+      // New Tabs: Process Tree + Timeline & FakeNet/PCAP/Dropped/Intake/TI
+      renderProcessTreeAndTimeline(rep.dynamic || {});
+      renderFakeNetAndDropped(taskId, rep);
+
+      // Tabs 5, 6, 7
+      document.getElementById('static-inspector-content').textContent = JSON.stringify(rep.rea_static, null, 2);
       document.getElementById('dynamic-trace-content').textContent =
         "=== SAÍDA DO CONSOLE DA SANDBOX ===\n" + (rep.dynamic.console_output || "") +
-        "\n\n=== SYSCALLS CAPTURADAS (STRACE / REA CAPTURE-PROCESS) ===\n" +
+        "\n\n=== SYSCALLS CAPTURADAS (STRACE KERNEL AUDIT) ===\n" +
         (rep.dynamic.syscalls_observed || []).join("\n");
-
       document.getElementById('iocs-content').textContent =
-        JSON.stringify({ scoring: rep.scoring, iocs: rep.iocs }, null, 2);
+        JSON.stringify({ scoring: rep.scoring, iocs: rep.iocs, correlated_variants: corr }, null, 2);
+    }
+
+    function renderAnalystNotes(notes) {
+      const box = document.getElementById('analyst-notes-list');
+      if (!notes.length) { box.innerHTML = ''; return; }
+      box.innerHTML = notes.map(n =>
+        `<div style="padding:4px 0; border-bottom:1px dashed rgba(30,53,82,0.5);"><strong>[${escHtml(n.category)}]</strong> ${escHtml(n.content)} <span style="opacity:0.6;">(${escHtml(n.created_at || '')})</span></div>`
+      ).join('');
+    }
+
+    async function submitAnalystNote(regenerateAi) {
+      if (!currentTaskId) return;
+      const inp = document.getElementById('analyst-note-input');
+      const cat = document.getElementById('analyst-note-cat').value;
+      const note = inp.value.trim();
+      if (!note && !regenerateAi) return;
+      if (regenerateAi) {
+        document.getElementById('ai-report-content').textContent = '⏳ Regenerando parecer Evidence-First da IA e PDF com suas anotações de triagem...';
+      }
+      const res = await fetch(`/api/submission/${encodeURIComponent(currentTaskId)}/triage`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ category: cat, note: note, regenerate_ai: regenerateAi })
+      });
+      if (res.ok) {
+        inp.value = '';
+        lastCompletedLoaded = null;
+        await loadTaskDetails(currentTaskId);
+      }
+    }
+
+    async function flagFunctionTriage(fnName, flag) {
+      if (!currentTaskId) return;
+      const res = await fetch(`/api/submission/${encodeURIComponent(currentTaskId)}/triage`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ function_name: fnName, flag: flag, regenerate_ai: false })
+      });
+      if (res.ok) {
+        lastCompletedLoaded = null;
+        await loadTaskDetails(currentTaskId);
+      }
+    }
+
+    function renderTartarusCards(ark) {
+      const container = document.getElementById('tartarus-cards-container');
+      const capa = ((ark.floss_capa || {}).capa || {}).capabilities || [];
+      const floss = (ark.floss_capa || {}).floss || {};
+      const sifted = ark.sifted_strings || [];
+      const c2 = ark.c2_config || {};
+      const apiH = (ark.api_hashes || {}).resolved_apis || [];
+      const cryptoC = ark.crypto_constants || [];
+      const se = ark.speakeasy_emulation || {};
+      const antiVm = ark.anti_analysis_vectors || [];
+      const macros = ark.office_macros;
+      const dotnet = ark.dotnet;
+      const autoit = ark.autoit;
+      const carved = (ark.unpacking || {}).carved_artifacts || [];
+
+      let cards = [];
+
+      // Card 1: FLARE capa
+      cards.push(`
+        <div class="subcard">
+          <h4>🎯 FLARE capa Capabilities (${capa.length})</h4>
+          ${capa.length ? capa.map(c => `
+            <div style="margin-bottom:7px; padding-bottom:6px; border-bottom:1px solid rgba(30,53,82,0.5); font-size:12px;">
+              <strong>${escHtml(c.name)}</strong> <span style="color:var(--muted);">(${escHtml(c.namespace)})</span><br/>
+              <span class="mono">${(c.attck_ids || []).join(', ') || 'MBC/Behavioral'} ${c.addresses && c.addresses.length ? '@ ' + c.addresses.join(', ') : ''}</span>
+            </div>
+          `).join('') : '<div style="color:var(--muted); font-size:12px;">Nenhuma regra capa específica disparada para este formato.</div>'}
+        </div>
+      `);
+
+      // Card 2: FLARE FLOSS & StringSifter Top Ranked
+      const flossList = [...(floss.decoded_strings || []), ...(floss.stack_strings || [])];
+      cards.push(`
+        <div class="subcard">
+          <h4>🧵 FLARE FLOSS (${flossList.length}) & StringSifter Top Ranking</h4>
+          ${sifted.slice(0, 22).map(st => `
+            <div style="margin-bottom:5px; font-size:11.5px; display:flex; justify-content:space-between; gap:8px; border-bottom:1px dashed rgba(30,53,82,0.4); padding-bottom:3px;">
+              <span class="mono" style="color:${st.origin !== 'STATIC' ? '#fde047' : '#93c5fd'};">[${escHtml(st.origin)}] ${escHtml(st.string)}</span>
+              <span style="color:#34d399; font-weight:700; flex-shrink:0;">${st.sifter_score.toFixed(1)}</span>
+            </div>
+          `).join('') || '<div style="color:var(--muted); font-size:12px;">Sem strings ranqueadas.</div>'}
+        </div>
+      `);
+
+      // Card 3: Automated C2 Config, API Hashes & Crypto Constants
+      cards.push(`
+        <div class="subcard">
+          <h4>🔑 Extração C2 (XOR/RC4/Base64), API Hashes (${apiH.length}) & Cripto (${cryptoC.length})</h4>
+          <div class="mono" style="font-size:11.3px; white-space:pre-wrap;">${escHtml(JSON.stringify({
+            c2_extracted: c2,
+            resolved_api_hashes: apiH.slice(0, 12),
+            crypto_constants: cryptoC,
+            carved_overlays_stego: carved
+          }, null, 2))}</div>
+        </div>
+      `);
+
+      // Card 4: Speakeasy Windows Emulation & Anti-VM Audit
+      cards.push(`
+        <div class="subcard">
+          <h4>🛡️ Emulação Speakeasy & Vetores Anti-VM (${antiVm.length})</h4>
+          <div class="mono" style="font-size:11.3px; white-space:pre-wrap;">${escHtml(JSON.stringify({
+            anti_analysis_vectors: antiVm,
+            speakeasy_executed: se.executed,
+            memory_rwx_anomalies: se.memory_anomalies || [],
+            emulated_winapi_calls: (se.api_calls || []).slice(0, 20),
+            dga: ark.dga,
+            kernel_byovd: ark.kernel_byovd
+          }, null, 2))}</div>
+        </div>
+      `);
+
+      // Card 5: Specialized Format Inspectors (.NET / Office VBA & XLM / AutoIt3)
+      if (macros || dotnet || autoit) {
+        cards.push(`
+          <div class="subcard">
+            <h4>📂 Inspetores Especializados (Macros VBA/XLM • .NET • AutoIt3)</h4>
+            <div class="mono" style="font-size:11.3px; white-space:pre-wrap;">${escHtml(JSON.stringify({
+              office_macros: macros,
+              dotnet_metadata: dotnet,
+              autoit3_decompiler: autoit
+            }, null, 2))}</div>
+          </div>
+        `);
+      }
+
+      container.innerHTML = cards.join('');
+    }
+
+    function renderFunctionsTable(ark, triageMap) {
+      const tbody = document.getElementById('functions-tbody');
+      const funcs = ((ark.call_graph || {}).functions) || [];
+      if (!funcs.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted); text-align:center; padding:14px;">Nenhuma tabela de símbolos/funções nativas extraída para este formato (script/documento).</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = funcs.map(f => {
+        const userFlag = triageMap[f.name] || f.triage;
+        const badgeColor = (userFlag === 'FLAG' || userFlag === 'SUSPICIOUS' || userFlag === 'SUS') ? '#f87171' :
+                           (userFlag === 'CLN' ? '#34d399' : '#93c5fd');
+        const safeName = f.name.replace(/'/g, "\\'");
+        return `
+          <tr>
+            <td class="mono">${escHtml(f.address)}</td>
+            <td class="mono"><strong>${escHtml(f.name)}</strong></td>
+            <td>${f.size} B</td>
+            <td>${f.basic_blocks} BBs / CC ${f.complexity}</td>
+            <td><strong>${f.score}</strong></td>
+            <td style="color:${badgeColor}; font-weight:700;">${escHtml(userFlag)}</td>
+            <td>
+              <button class="btn btn-sm btn-danger" onclick="flagFunctionTriage('${safeName}', 'FLAG')">FLAG</button>
+              <button class="btn btn-sm" onclick="flagFunctionTriage('${safeName}', 'SUS')">SUS</button>
+              <button class="btn btn-sm btn-success" onclick="flagFunctionTriage('${safeName}', 'CLN')">CLN</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderCytoscapeGraph(ark) {
+      const container = document.getElementById('cy-callgraph');
+      const graph = ((ark.call_graph || {}).graph) || { nodes: [], edges: [] };
+      const inspector = document.getElementById('cy-node-inspector');
+
+      if (!window.cytoscape || !graph.nodes || !graph.nodes.length) {
+        if (cyInstance) { cyInstance.destroy(); cyInstance = null; }
+        container.innerHTML = `<div style="color:var(--muted); padding:30px; text-align:center;">Grafo de chamadas não aplicável para este artefato (disponível para binários nativos PE / ELF / Mach-O).</div>`;
+        return;
+      }
+      container.innerHTML = '';
+
+      const elements = [];
+      graph.nodes.forEach(n => {
+        let color = '#1e3a8a';
+        let border = '#38bdf8';
+        if (n.triage === 'SUSPICIOUS' || n.triage === 'SUSPICIOUS_API') { color = '#7f1d1d'; border = '#ef4444'; }
+        else if (n.triage === 'ENTRY') { color = '#065f46'; border = '#10b981'; }
+        elements.push({ data: { ...n, bg: color, border: border, bw: Math.max(1.5, (n.score || 20) / 22) } });
+      });
+      graph.edges.forEach((e, idx) => {
+        elements.push({ data: { id: 'e' + idx, source: e.source, target: e.target } });
+      });
+
+      cyInstance = cytoscape({
+        container: container,
+        elements: elements,
+        style: [
+          {
+            selector: 'node',
+            style: {
+              'label': 'data(label)',
+              'background-color': 'data(bg)',
+              'border-color': 'data(border)',
+              'border-width': 'data(bw)',
+              'color': '#eef4fa',
+              'font-size': '10px',
+              'font-family': 'monospace',
+              'text-valign': 'center',
+              'text-halign': 'center',
+              'width': 'label',
+              'height': 26,
+              'padding': '8px',
+              'shape': 'round-rectangle'
+            }
+          },
+          {
+            selector: 'edge',
+            style: {
+              'width': 1.4,
+              'line-color': '#334155',
+              'target-arrow-color': '#00d2ff',
+              'target-arrow-shape': 'triangle',
+              'curve-style': 'bezier'
+            }
+          },
+          {
+            selector: 'node:selected',
+            style: { 'border-color': '#fde047', 'border-width': 3 }
+          }
+        ],
+        layout: { name: 'dagre', rankDir: 'TB', nodeSep: 35, rankSep: 55 }
+      });
+
+      cyInstance.on('tap', 'node', evt => {
+        const d = evt.target.data();
+        inspector.textContent = `Nó Selecionado: ${d.id} | Endereço: ${d.address} | Tamanho: ${d.size} B | Complexidade: ${d.complexity} | Triagem: ${d.triage} (Score ${d.score})`;
+      });
+    }
+
+    function relayoutCallGraph(layoutName) {
+      if (!cyInstance) return;
+      const opts = layoutName === 'dagre' ? { name: 'dagre', rankDir: 'TB', nodeSep: 35, rankSep: 55 } : { name: layoutName };
+      cyInstance.layout(opts).run();
+    }
+
+    function renderSectionsTable(ark) {
+      const tbody = document.getElementById('sections-tbody');
+      const secs = ((ark.integrity || {}).sections) || [];
+      if (!secs.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted); text-align:center; padding:12px;">Formato sem tabela de seções PE/ELF (use o Hex Viewer abaixo para navegar em qualquer offset).</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = secs.map(s => {
+        const pct = Math.min(100, Math.round((s.entropy / 8.0) * 100));
+        const barColor = s.entropy >= 7.15 ? '#ef4444' : (s.entropy >= 6.0 ? '#f59e0b' : '#10b981');
+        const permStyle = s.is_wx ? 'color:#f87171; font-weight:800;' : '';
+        return `
+          <tr style="cursor:pointer;" onclick="loadHexChunk(${s.raw_offset || 0})" title="Clique para saltar para ${s.raw_offset_hex} no Hex Viewer">
+            <td class="mono"><strong>${escHtml(s.name)}</strong></td>
+            <td class="mono">${escHtml(s.raw_offset_hex)}</td>
+            <td class="mono">${escHtml(s.virtual_address)}</td>
+            <td>${(s.raw_size || 0).toLocaleString()} B</td>
+            <td class="mono" style="${permStyle}">${escHtml(s.permissions)} ${s.is_wx ? '⚠️ W+X' : ''}</td>
+            <td>
+              <div class="entropy-bar-wrap"><div class="entropy-bar-fill" style="width:${pct}%; background:${barColor};"></div></div>
+              <span>${s.entropy}</span>
+            </td>
+            <td style="color:#fca5a5; font-size:11px;">${escHtml((s.anomalies || []).join(', ') || 'Normal')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function loadHexChunk(offsetVal) {
+      if (!currentTaskId) return;
+      currentHexOffset = Math.max(0, offsetVal);
+      const res = await fetch(`/api/submission/${encodeURIComponent(currentTaskId)}/hex?offset=${currentHexOffset}&length=4096`);
+      if (!res.ok) return;
+      const data = await res.json();
+      currentHexOffset = data.offset;
+      document.getElementById('hex-offset-input').value = data.offset_hex;
+      document.getElementById('hex-viewer-box').textContent =
+        `// Offset: ${data.offset_hex} (${data.offset.toLocaleString()} / ${data.total_size.toLocaleString()} bytes)\n` +
+        data.hexdump;
+    }
+
+    function pageHex(delta) {
+      loadHexChunk(Math.max(0, currentHexOffset + delta));
+    }
+
+    function jumpHexOffset() {
+      const raw = document.getElementById('hex-offset-input').value.trim();
+      if (!raw) return;
+      const parsed = raw.toLowerCase().startsWith('0x') ? parseInt(raw, 16) : parseInt(raw, 10);
+      if (!isNaN(parsed)) loadHexChunk(parsed);
+    }
+
+    function startLiveInteractiveScreen(taskId) {
+      document.getElementById('live-interact-toolbar').style.display = 'flex';
+      const vc = document.getElementById('video-container');
+      if (!document.getElementById('live-xvfb-img')) {
+        vc.innerHTML = `<img id="live-xvfb-img" src="/api/submission/${encodeURIComponent(taskId)}/live-frame?t=${Date.now()}" style="width:100%; height:100%; object-fit:contain; cursor:crosshair;" onclick="handleLiveCanvasClick(event)" title="Clique para enviar clique real ao Xvfb isolado" />`;
+      }
+      if (!liveFrameTimer) {
+        liveFrameTimer = setInterval(() => {
+          const img = document.getElementById('live-xvfb-img');
+          if (img && currentTaskId) {
+            img.src = `/api/submission/${encodeURIComponent(currentTaskId)}/live-frame?t=${Date.now()}`;
+          }
+        }, 650);
+      }
+    }
+
+    function stopLiveInteractiveScreen() {
+      if (liveFrameTimer) { clearInterval(liveFrameTimer); liveFrameTimer = null; }
+      const tb = document.getElementById('live-interact-toolbar');
+      if (tb) tb.style.display = 'none';
+    }
+
+    async function handleLiveCanvasClick(ev) {
+      if (!currentTaskId) return;
+      const img = ev.target;
+      const rect = img.getBoundingClientRect();
+      const relX = Math.round(((ev.clientX - rect.left) / Math.max(1, rect.width)) * 1280);
+      const relY = Math.round(((ev.clientY - rect.top) / Math.max(1, rect.height)) * 720);
+      await fetch(`/api/submission/${encodeURIComponent(currentTaskId)}/interact`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ action: 'click', x: relX, y: relY, button: 1 })
+      });
+    }
+
+    async function sendLiveText() {
+      if (!currentTaskId) return;
+      const inp = document.getElementById('live-type-input');
+      const txt = inp.value;
+      if (!txt) return;
+      await fetch(`/api/submission/${encodeURIComponent(currentTaskId)}/interact`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ action: 'type', text: txt })
+      });
+      inp.value = '';
+    }
+
+    async function sendLiveKey(keySym) {
+      if (!currentTaskId) return;
+      await fetch(`/api/submission/${encodeURIComponent(currentTaskId)}/interact`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ action: 'key', key: keySym })
+      });
+    }
+
+    function seekDetonationVideo(sec) {
+      const vid = document.getElementById('detonation-video-player');
+      if (vid) {
+        vid.currentTime = Math.max(0, Number(sec) || 0);
+        vid.play().catch(() => {});
+        vid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function renderProcNodeHtml(node, depth) {
+      const pad = depth * 16;
+      const netBadge = (node.network_calls && node.network_calls.length)
+        ? `<span style="color:#f87171;"> [Net: ${escHtml(node.network_calls.join(', '))}]</span>` : '';
+      let html = `
+        <div style="padding:6px 6px 6px ${pad}px; border-bottom:1px dashed rgba(30,53,82,0.45); cursor:pointer;" onclick="seekDetonationVideo(${node.start_sec || 0})" title="Clique para saltar o vídeo para ${node.start_sec}s">
+          <span style="color:var(--accent); font-weight:700;">[+${node.start_sec || 0}s]</span>
+          <strong class="mono">PID ${node.pid}</strong> → <strong>${escHtml(node.name)}</strong> ${netBadge}
+          ${node.cmdline ? `<div class="mono" style="font-size:11px; color:var(--muted);">${escHtml(node.cmdline)}</div>` : ''}
+        </div>
+      `;
+      (node.children || []).forEach(ch => { html += renderProcNodeHtml(ch, depth + 1); });
+      return html;
+    }
+
+    function renderProcessTreeAndTimeline(dyn) {
+      const ptBox = document.getElementById('proctree-container');
+      const tlBox = document.getElementById('timeline-container');
+      const tree = dyn.process_tree || [];
+      const events = dyn.timeline_events || [];
+
+      ptBox.innerHTML = tree.length
+        ? tree.map(n => renderProcNodeHtml(n, 0)).join('')
+        : '<div style="color:var(--muted);">Nenhum processo rastreado via strace para este formato.</div>';
+
+      tlBox.innerHTML = events.length
+        ? events.map(ev => `
+          <div style="padding:6px 4px; border-bottom:1px dashed rgba(30,53,82,0.45); cursor:pointer;" onclick="seekDetonationVideo(${ev.t_sec || 0})" title="Saltar vídeo MP4 para ${ev.t_sec}s">
+            <span style="color:#34d399; font-weight:800;">▶ ${Number(ev.t_sec || 0).toFixed(2)}s</span>
+            <span class="badge-tag" style="background:rgba(0,210,255,0.14); border:1px solid var(--border);">${escHtml(ev.type)}</span>
+            <span>${escHtml(ev.summary)}</span>
+          </div>
+        `).join('')
+        : '<div style="color:var(--muted);">Nenhum evento temporal registrado.</div>';
+    }
+
+    function renderFakeNetAndDropped(taskId, rep) {
+      const box = document.getElementById('fakenet-cards-container');
+      const dyn = rep.dynamic || {};
+      const fn = dyn.fakenet || {};
+      const dropped = dyn.dropped_files || [];
+      const intake = rep.intake || {};
+      const extTi = rep.external_threat_intel || {};
+      let cards = [];
+
+      // Card 1: FakeNet-NG DNS / HTTP / PCAP
+      cards.push(`
+        <div class="subcard">
+          <h4>🦈 Simulador FakeNet-NG & Captura PCAP (${dyn.pcap_size_bytes || 0} B)</h4>
+          ${dyn.has_pcap ? `<div style="margin-bottom:8px;"><a class="btn btn-success btn-sm" href="/api/submission/${taskId}/pcap">⬇ Baixar network_traffic.pcap (Wireshark)</a></div>` : ''}
+          <div class="mono" style="font-size:11.3px; white-space:pre-wrap;">${escHtml(JSON.stringify({
+            containment_mode: dyn.network_mode || 'airgapped',
+            dns_queries: fn.dns_queries || [],
+            http_requests_captured: fn.http_requests || [],
+            tcp_connections: fn.tcp_connections || [],
+            tshark_packets: (dyn.pcap_packets_summary || []).slice(0, 18)
+          }, null, 2))}</div>
+        </div>
+      `);
+
+      // Card 2: Runtime Dropped Files & RWX Memory Segments
+      cards.push(`
+        <div class="subcard">
+          <h4>📥 Arquivos Dropados em Execução (${dropped.length}) & Memória RWX</h4>
+          ${dropped.length ? dropped.map(df => {
+            const sfn = df.filename.replace(/'/g, "\\'");
+            return `
+              <div style="padding:7px 0; border-bottom:1px solid rgba(30,53,82,0.5); font-size:11.8px;">
+                <strong>${escHtml(df.filename)}</strong> (${df.size_bytes} B | H=${df.entropy})<br/>
+                <span class="mono">${escHtml(df.magic)}<br/>SHA-256: ${escHtml(df.sha256)}</span>
+                <div style="margin-top:5px; display:flex; gap:6px;">
+                  <button class="btn btn-primary btn-sm" onclick="detonateDroppedChild('${taskId}', '${sfn}')">🚀 Detonar Payload Filho</button>
+                  <a class="btn btn-sm" href="/api/submission/${taskId}/dropped/${encodeURIComponent(df.filename)}">📦 Quarentena (.zip)</a>
+                </div>
+              </div>
+            `;
+          }).join('') : '<div style="color:var(--muted); font-size:12px;">Nenhum arquivo adicional gravado em disco durante a execução.</div>'}
+          ${(dyn.rwx_memory_segments && dyn.rwx_memory_segments.length) ? `<div class="mono" style="margin-top:8px; color:#fca5a5;">RWX Memory Segments:\n${escHtml(dyn.rwx_memory_segments.join('\n'))}</div>` : ''}
+        </div>
+      `);
+
+      // Card 3: Intake Forensics (Encrypted Archive / Phishing .EML / Live URL) & Hash-Only External Threat Intel
+      cards.push(`
+        <div class="subcard">
+          <h4>📧 Ingestão (ZIP c/ Senha • Phishing .EML • URL) & Threat Intel Externa</h4>
+          <div class="mono" style="font-size:11.3px; white-space:pre-wrap;">${escHtml(JSON.stringify({
+            intake_forensics: intake,
+            external_hash_only_ti: extTi,
+            threatlocker_enforcement: rep.threatlocker_enforcement || null
+          }, null, 2))}</div>
+        </div>
+      `);
+
+      box.innerHTML = cards.join('');
+    }
+
+    async function detonateDroppedChild(taskId, childFilename) {
+      const res = await fetch(`/api/submission/${encodeURIComponent(taskId)}/detonate-dropped`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ filename: childFilename })
+      });
+      const data = await res.json();
+      if (data.task_id) {
+        currentTaskId = data.task_id;
+        lastCompletedLoaded = null;
+        loadSubmissions();
+      } else if (data.error) {
+        alert(data.error);
+      }
+    }
+
+    async function enforceThreatLocker(taskId, action) {
+      const res = await fetch(`/api/submission/${encodeURIComponent(taskId)}/threatlocker`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ action })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        alert(`✅ Política ThreatLocker Zero Trust aplicada!\nStatus: ${data.enforced_status.toUpperCase()}\nPolicy ID: ${data.policy_id}\nSHA-256: ${data.sha256}`);
+        lastCompletedLoaded = null;
+        loadTaskDetails(taskId);
+      } else {
+        alert('❌ ' + (data.error || 'Falha ao contatar ThreatLocker-ZT'));
+      }
+    }
+
+    async function triggerSocNotify(taskId) {
+      const res = await fetch(`/api/submission/${encodeURIComponent(taskId)}/notify`, { method: 'POST' });
+      const data = await res.json();
+      if (data.telegram_sent || data.webhook_sent) {
+        alert(`✅ Notificação SOC enviada! (Telegram: ${data.telegram_sent ? 'SIM' : 'NÃO'} | Webhook: ${data.webhook_sent ? 'SIM' : 'NÃO'})`);
+      } else {
+        alert('ℹ️ Configure o Telegram Bot Token/Chat ID ou Webhook URL em "⚙️ IA, Threat Intel & SOC".' + (data.errors && data.errors.length ? '\nDetalhes: ' + data.errors.join('; ') : ''));
+      }
+    }
+
+    function populateDiffDropdowns() {
+      const selA = document.getElementById('diff-select-a');
+      const selB = document.getElementById('diff-select-b');
+      if (!selA || !selB) return;
+      const completed = allSubmissionsCache.filter(s => s.status === 'completed');
+      const prevA = selA.value;
+      const prevB = selB.value;
+      const opts = completed.map(s => `<option value="${s.task_id}">${escHtml(s.filename)} (${s.verdict} • ${s.threat_score}/100) [${s.task_id.slice(-6)}]</option>`).join('');
+      selA.innerHTML = opts;
+      selB.innerHTML = opts;
+      if (prevA && completed.some(s => s.task_id === prevA)) selA.value = prevA;
+      if (prevB && completed.some(s => s.task_id === prevB)) selB.value = prevB;
+      else if (completed.length >= 2) selB.value = completed[1].task_id;
+    }
+
+    async function runSubmissionsDiff() {
+      const ta = document.getElementById('diff-select-a').value;
+      const tb = document.getElementById('diff-select-b').value;
+      const box = document.getElementById('diff-result-box');
+      if (!ta || !tb) { box.textContent = 'Selecione duas submissões concluídas.'; return; }
+      box.textContent = '⏳ Calculando comparação estrutural (ssdeep / TLSH / BSim / IOCs / capa / MITRE)...';
+      const res = await fetch(`/api/diff?task_a=${encodeURIComponent(ta)}&task_b=${encodeURIComponent(tb)}`);
+      const data = await res.json();
+      box.textContent = JSON.stringify(data, null, 2);
     }
 
     function switchArenaTab(tab, el) {
+      activeTab = tab;
       document.querySelectorAll('.subtab').forEach(t => t.classList.remove('active'));
       if (el) el.classList.add('active');
-      ['ai', 'rea', 'dynamic', 'iocs'].forEach(k => {
-        document.getElementById('arena-tab-' + k).style.display = (k === tab) ? 'block' : 'none';
+      ['ai', 'tartarus', 'proctree', 'fakenet', 'callgraph', 'sections', 'diff', 'static', 'dynamic', 'iocs'].forEach(k => {
+        const pane = document.getElementById('arena-tab-' + k);
+        if (pane) pane.style.display = (k === tab) ? 'block' : 'none';
       });
+      if (tab === 'callgraph' && currentReportCache) {
+        setTimeout(() => renderCytoscapeGraph(currentReportCache.tartarus_analysis || {}), 50);
+      }
+      if (tab === 'diff') populateDiffDropdowns();
     }
 
     async function openSettingsModal() {
@@ -876,6 +1740,11 @@
       document.getElementById('cfg-model').value = s.ai_model || 'qwen3-hermes:latest';
       document.getElementById('cfg-url').value = s.ai_base_url || 'http://127.0.0.1:11434';
       document.getElementById('cfg-duration').value = s.sandbox_duration_sec || '11';
+      document.getElementById('cfg-ext-ti').value = s.enable_external_ti === '0' ? '0' : '1';
+      document.getElementById('cfg-tl-url').value = s.threatlocker_url || 'http://127.0.0.1:9443';
+      document.getElementById('cfg-tl-auto').value = s.auto_block_threatlocker === '1' ? '1' : '0';
+      document.getElementById('cfg-tg-chat').value = s.telegram_chat_id || '';
+      document.getElementById('cfg-webhook').value = s.webhook_url || '';
       document.getElementById('settings-modal').classList.add('open');
     }
 
@@ -888,10 +1757,19 @@
         ai_provider: document.getElementById('cfg-provider').value,
         ai_model: document.getElementById('cfg-model').value,
         ai_base_url: document.getElementById('cfg-url').value,
-        sandbox_duration_sec: document.getElementById('cfg-duration').value
+        sandbox_duration_sec: document.getElementById('cfg-duration').value,
+        enable_external_ti: document.getElementById('cfg-ext-ti').value,
+        threatlocker_url: document.getElementById('cfg-tl-url').value.trim(),
+        auto_block_threatlocker: document.getElementById('cfg-tl-auto').value,
+        telegram_chat_id: document.getElementById('cfg-tg-chat').value.trim(),
+        webhook_url: document.getElementById('cfg-webhook').value.trim(),
       };
       const k = document.getElementById('cfg-key').value.trim();
       if (k) payload.ai_api_key = k;
+      const vtk = document.getElementById('cfg-vt-key').value.trim();
+      if (vtk) payload.vt_api_key = vtk;
+      const tgt = document.getElementById('cfg-tg-token').value.trim();
+      if (tgt) payload.telegram_bot_token = tgt;
       await fetch('/api/settings', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
@@ -901,7 +1779,11 @@
     }
 
     loadSubmissions();
-    setInterval(loadSubmissions, 4000);
+    connectSSE();
+    // Fallback lightweight safety poll every 15s only if SSE disconnects
+    setInterval(() => {
+      if (!sseSource || sseSource.readyState !== 1) loadSubmissions();
+    }, 15000);
   </script>
 </body>
 </html>
